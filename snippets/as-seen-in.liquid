@@ -1,0 +1,24 @@
+{%- comment -%}
+  "As seen in" press strip: Food & Beverage Magazine, December 2026 (Editor's Top Pick).
+  Usage: {% render 'as-seen-in', context: 'home' %} or context: 'pdp'.
+  Copy rule (Pete, Dec 2026): say "as seen in", never "reviewed by" or "featured editorial".
+{%- endcomment -%}
+{%- assign fb_url = 'https://www.fb101.com/fruit-seltzer-made-with-mushrooms-the-happie-approach-to-drinking-differently' -%}
+<div class="as-seen-in as-seen-in--{{ context | default: 'home' }}">
+  <img class="as-seen-in__badge"
+       src="{{ 'fb-editors-top-pick-2026.png' | asset_url }}"
+       alt="Food &amp; Beverage Magazine Editor's Top Pick 2026"
+       width="480" height="481" loading="lazy">
+  <p class="as-seen-in__line">As seen in Food &amp; Beverage Magazine. <a href="{{ fb_url }}" target="_blank" rel="noopener">Read the feature</a></p>
+</div>
+<style>
+  .as-seen-in{display:flex;align-items:center;justify-content:center;gap:14px;text-align:left;}
+  .as-seen-in__badge{width:72px;height:auto;flex:0 0 auto;}
+  .as-seen-in__line{margin:0;font-size:15px;font-weight:600;line-height:1.4;color:inherit;}
+  .as-seen-in__line a{text-decoration:underline;text-underline-offset:3px;font-weight:800;color:inherit;}
+  .as-seen-in--home{padding:22px 20px;background:#fff;border-bottom:1px solid rgba(0,0,0,.06);}
+  .as-seen-in--pdp{justify-content:flex-start;margin-top:16px;padding:12px 14px;border:1px solid rgba(0,0,0,.08);border-radius:14px;background:rgba(255,255,255,.7);}
+  .as-seen-in--pdp .as-seen-in__badge{width:56px;}
+  .as-seen-in--pdp .as-seen-in__line{font-size:14px;}
+  @media (max-width:600px){.as-seen-in--home{padding:16px;} .as-seen-in__badge{width:56px;} .as-seen-in__line{font-size:14px;}}
+</style>
