@@ -1,0 +1,569 @@
+{%- comment -%}
+  Deals landing page (/pages/deals), the destination for the Fungi Fusion Meta ads.
+  Replaces the happiedrink.com Netlify lander, so the click lands on the store itself.
+  - ?ad=price|gift|toast|host matches the hero image and headline to the ad, and preselects a pack.
+  - Buy 2 Get 1 Half Off is Shopify's automatic discount on the three 6-packs (no code). It repeats,
+    so 6 six-packs get 2 half off. The packs here add the single-flavour 6-packs so the discount applies.
+  - Shopify rounds the half-off DOWN to the cent ($23.99 -> $11.99 off, cart = $59.98, checked in a live cart).
+  Prices are read from the product objects, never hard-coded.
+{%- endcomment -%}
+
+{%- assign p_blue  = all_products['blue-razzberry-fungi-powered-seltzer'] -%}
+{%- assign p_mango = all_products['mango-mimosa-fungi-powered-seltzer'] -%}
+{%- assign p_water = all_products['watermelon-fungi-powered-seltzer'] -%}
+{%- assign variety = all_products['happie-fungi-fusion-mushroom-drink-variety-pack'] -%}
+{%- assign refill  = all_products['fungi-fusion-auto-refill'] -%}
+{%- assign v12 = variety.variants.first -%}
+
+{%- assign six = p_blue.variants.first.price -%}
+{%- assign half_off = six | times: 0.5 | floor -%}
+{%- assign was18 = six | times: 3 -%}{%- assign now18 = was18 | minus: half_off -%}
+{%- assign was36 = six | times: 6 -%}{%- assign off36 = half_off | times: 2 -%}{%- assign now36 = was36 | minus: off36 -%}
+{%- assign save18 = was18 | minus: now18 -%}{%- assign save36 = was36 | minus: now36 -%}
+{%- assign can18 = now18 | divided_by: 18.0 | round -%}
+{%- assign can36 = now36 | divided_by: 36.0 | round -%}
+{%- assign can12 = v12.price | divided_by: 12.0 | round -%}
+{%- assign two_six = six | times: 2 -%}{%- assign save12 = two_six | minus: v12.price -%}
+
+{%- assign rv = refill.variants.first -%}
+{%- assign can_refill = rv.price | divided_by: 12.0 | round -%}
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap" rel="stylesheet">
+
+<div class="dl" id="dl">
+
+  {%- comment -%} 1. HERO. The inline script below swaps image, headline and default pack from ?ad= before first paint. {%- endcomment -%}
+  <section class="dl-hero" id="dl-hero">
+    <div class="dl-hero-media">
+      <picture id="dl-hero-pic">
+        <source media="(max-width: 749px)" srcset="{{ 'deals-host-4x5.jpg' | asset_img_url: '720x' }} 720w, {{ 'deals-host-4x5.jpg' | asset_img_url: '1080x' }} 1080w" sizes="100vw">
+        <img src="{{ 'deals-host-16x9.jpg' | asset_img_url: '1920x' }}"
+             srcset="{{ 'deals-host-16x9.jpg' | asset_img_url: '1280x' }} 1280w, {{ 'deals-host-16x9.jpg' | asset_img_url: '1920x' }} 1920w" sizes="100vw"
+             alt="Cans of Happie Fungi Fusion on ice in a tub with holiday greenery" width="1920" height="1072" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    <div class="dl-hero-copy">
+      <p class="dl-kicker" id="dl-kicker">Holiday deal &middot; no code needed</p>
+      <h1 class="dl-h1" id="dl-h1">Buy 2, get 1 <em>half off.</em></h1>
+      <p class="dl-sub" id="dl-sub">Mix any three 6-packs of Blue Raspberry, Mango Mimosa and Watermelon. The third one is 50% off at checkout.</p>
+      <ul class="dl-ticks">
+        <li>Free shipping on every order</li>
+        <li>Lion's mane, cordyceps and reishi in every can</li>
+        <li>Alcohol-free and caffeine-free</li>
+      </ul>
+      <a href="#dl-picker" class="dl-btn dl-btn-hero">Pick your pack</a>
+    </div>
+  </section>
+
+  <script>
+  (function () {
+    var HERO = {
+      price: { k: 'All 3 flavors &middot; ships free', h: '$3.50 a can. <em>Or less.</em>', s: 'The Variety 12-pack is {{ v12.price | money }}. Go bigger with Buy 2 Get 1 Half Off and it drops to {{ can18 | money }} a can.', pack: '12',
+        alt: 'A box of Happie Fungi Fusion cans on a kitchen counter',
+        w: ['{{ 'deals-price-16x9.jpg' | asset_img_url: '1280x' }}', '{{ 'deals-price-16x9.jpg' | asset_img_url: '1920x' }}'],
+        m: ['{{ 'deals-price-4x5.jpg' | asset_img_url: '720x' }}', '{{ 'deals-price-4x5.jpg' | asset_img_url: '1080x' }}'] },
+      gift: { k: 'Holiday gift &middot; ships free', h: 'The gift they’ll actually <em>crack open.</em>', s: 'All 3 flavors in one box. Sparkling, alcohol-free and caffeine-free, with lion’s mane, cordyceps and reishi in every can.', pack: '12',
+        alt: 'Cans of Happie Fungi Fusion in a white gift box with a red ribbon',
+        w: ['{{ 'deals-gift-16x9.jpg' | asset_img_url: '1280x' }}', '{{ 'deals-gift-16x9.jpg' | asset_img_url: '1920x' }}'],
+        m: ['{{ 'deals-gift-4x5.jpg' | asset_img_url: '720x' }}', '{{ 'deals-gift-4x5.jpg' | asset_img_url: '1080x' }}'] },
+      toast: { k: 'Alcohol-free &middot; ships free', h: 'Swap the wine. <em>Keep the toast.</em>', s: 'Everyone at the table gets something to raise. Mix any three 6-packs and the third is half off.', pack: '18',
+        alt: 'Two people toasting with cans of Happie Fungi Fusion at a holiday table',
+        w: ['{{ 'deals-toast-16x9.jpg' | asset_img_url: '1280x' }}', '{{ 'deals-toast-16x9.jpg' | asset_img_url: '1920x' }}'],
+        m: ['{{ 'deals-toast-4x5.jpg' | asset_img_url: '720x' }}', '{{ 'deals-toast-4x5.jpg' | asset_img_url: '1080x' }}'] },
+      host: { k: 'Hosting? &middot; ships free', h: 'Drinks: <em>done.</em>', s: '36 cans, mixed however you like. Buy 2 Get 1 Half Off applies twice, so you pay {{ can36 | money }} a can.', pack: '36',
+        alt: 'Cans of Happie Fungi Fusion on ice in a tub with holiday greenery',
+        w: ['{{ 'deals-host-16x9.jpg' | asset_img_url: '1280x' }}', '{{ 'deals-host-16x9.jpg' | asset_img_url: '1920x' }}'],
+        m: ['{{ 'deals-host-4x5.jpg' | asset_img_url: '720x' }}', '{{ 'deals-host-4x5.jpg' | asset_img_url: '1080x' }}'] }
+    };
+    var q = new URLSearchParams(window.location.search);
+    var ad = (q.get('ad') || q.get('utm_content') || '').toLowerCase();
+    window.dlAd = HERO[ad] ? ad : 'b2g1';
+    window.dlDefaultPack = HERO[ad] ? HERO[ad].pack : '18';
+    if (!HERO[ad]) return;
+    var c = HERO[ad], pic = document.getElementById('dl-hero-pic');
+    pic.querySelector('source').srcset = c.m[0] + ' 720w, ' + c.m[1] + ' 1080w';
+    var img = pic.querySelector('img');
+    img.src = c.w[1]; img.srcset = c.w[0] + ' 1280w, ' + c.w[1] + ' 1920w'; img.alt = c.alt;
+    document.getElementById('dl-kicker').innerHTML = c.k;
+    document.getElementById('dl-h1').innerHTML = c.h;
+    document.getElementById('dl-sub').textContent = c.s;
+  })();
+  </script>
+
+  {%- comment -%} 2. PACK PICKER {%- endcomment -%}
+  <section class="dl-section dl-picker-wrap" id="dl-picker">
+    <div class="dl-inner dl-inner-narrow">
+      <p class="dl-eyebrow">Pick your pack</p>
+      <h2 class="dl-h2">The more you stock, the less per can</h2>
+      <p class="dl-lede">Buy 2 Get 1 Half Off comes off automatically at checkout. Shipping is free.</p>
+
+      <div class="dl-packs" role="radiogroup" aria-label="Pack">
+        <button type="button" class="dl-pack is-active" data-pack="18" role="radio" aria-checked="true">
+          <span class="dl-flag">Buy 2 Get 1 Half Off</span>
+          <span class="dl-pack-main">
+            <span class="dl-pack-cans">18 cans</span>
+            <span class="dl-pack-mix" data-mix-label="18">Three 6-packs &middot; 6 of each flavor</span>
+          </span>
+          <span class="dl-pack-price">
+            <span class="dl-now">{{ now18 | money }}</span>
+            <s class="dl-was">{{ was18 | money }}</s>
+            <span class="dl-percan">{{ can18 | money }} a can &middot; save {{ save18 | money }}</span>
+          </span>
+        </button>
+
+        <button type="button" class="dl-pack" data-pack="36" role="radio" aria-checked="false">
+          <span class="dl-flag dl-flag-alt">Half off, twice</span>
+          <span class="dl-pack-main">
+            <span class="dl-pack-cans">36 cans</span>
+            <span class="dl-pack-mix" data-mix-label="36">Six 6-packs &middot; 12 of each flavor</span>
+          </span>
+          <span class="dl-pack-price">
+            <span class="dl-now">{{ now36 | money }}</span>
+            <s class="dl-was">{{ was36 | money }}</s>
+            <span class="dl-percan">{{ can36 | money }} a can &middot; save {{ save36 | money }}</span>
+          </span>
+        </button>
+
+        <button type="button" class="dl-pack" data-pack="12" role="radio" aria-checked="false">
+          <span class="dl-pack-main">
+            <span class="dl-pack-cans">12 cans</span>
+            <span class="dl-pack-mix">Variety pack &middot; 4 of each flavor</span>
+          </span>
+          <span class="dl-pack-price">
+            <span class="dl-now">{{ v12.price | money }}</span>
+            <span class="dl-percan">{{ can12 | money }} a can{% if save12 > 0 %} &middot; save {{ save12 | money }} vs two 6-packs{% endif %}</span>
+          </span>
+        </button>
+      </div>
+
+      <button type="button" class="dl-customise" id="dl-customise" aria-expanded="false" aria-controls="dl-builder">Choose your flavors</button>
+
+      <div class="dl-builder" id="dl-builder" hidden>
+        <p class="dl-builder-status" aria-live="polite"><strong id="dl-count">3</strong> of <span id="dl-target">3</span> six-packs chosen</p>
+        <div class="dl-flavours">
+          <div class="dl-flavour" data-variant="{{ p_blue.variants.first.id }}">
+            <img src="{{ 'can-blue-razzberry.png' | asset_img_url: '120x' }}" alt="" width="40" height="80" loading="lazy">
+            <span class="dl-flavour-name">Blue Raspberry</span>
+            <span class="dl-stepper">
+              <button type="button" class="dl-step dl-minus" aria-label="Remove one Blue Raspberry 6-pack">&minus;</button>
+              <span class="dl-qty" data-count>1</span>
+              <button type="button" class="dl-step dl-plus" aria-label="Add one Blue Raspberry 6-pack">+</button>
+            </span>
+          </div>
+          <div class="dl-flavour" data-variant="{{ p_mango.variants.first.id }}">
+            <img src="{{ 'can-mango-mimosa.png' | asset_img_url: '120x' }}" alt="" width="40" height="80" loading="lazy">
+            <span class="dl-flavour-name">Mango Mimosa</span>
+            <span class="dl-stepper">
+              <button type="button" class="dl-step dl-minus" aria-label="Remove one Mango Mimosa 6-pack">&minus;</button>
+              <span class="dl-qty" data-count>1</span>
+              <button type="button" class="dl-step dl-plus" aria-label="Add one Mango Mimosa 6-pack">+</button>
+            </span>
+          </div>
+          <div class="dl-flavour" data-variant="{{ p_water.variants.first.id }}">
+            <img src="{{ 'can-watermelon.png' | asset_img_url: '120x' }}" alt="" width="40" height="80" loading="lazy">
+            <span class="dl-flavour-name">Watermelon</span>
+            <span class="dl-stepper">
+              <button type="button" class="dl-step dl-minus" aria-label="Remove one Watermelon 6-pack">&minus;</button>
+              <span class="dl-qty" data-count>1</span>
+              <button type="button" class="dl-step dl-plus" aria-label="Add one Watermelon 6-pack">+</button>
+            </span>
+          </div>
+        </div>
+        <p class="dl-builder-hint" id="dl-builder-hint">Each step is one 6-pack.</p>
+      </div>
+
+      <button type="button" class="dl-btn dl-atc" id="dl-atc">
+        <span id="dl-atc-text">Add 18 cans to cart &middot; {{ now18 | money }}</span>
+      </button>
+      <p class="dl-applied" id="dl-applied">Half off is applied at checkout. No code needed.</p>
+      <p class="dl-error" id="dl-error" role="alert" hidden></p>
+    </div>
+  </section>
+
+  {%- comment -%} 3. FACTS STRIP {%- endcomment -%}
+  <section class="dl-facts" aria-label="Product facts">
+    <ul>
+      <li>Alcohol-free</li>
+      <li>Caffeine-free</li>
+      <li>Lion's mane, cordyceps, reishi</li>
+      <li>Free shipping</li>
+    </ul>
+  </section>
+
+  {%- comment -%} 4. MORE WAYS TO SAVE {%- endcomment -%}
+  <section class="dl-section">
+    <div class="dl-inner">
+      <p class="dl-eyebrow">More ways to save</p>
+      <h2 class="dl-h2">Every deal, in one place</h2>
+      <div class="dl-deals">
+        <div class="dl-deal">
+          <p class="dl-deal-tag">Best per can</p>
+          <h3>Buy 2, get 1 half off</h3>
+          <p class="dl-deal-price">{{ now18 | money }} <span>for 18 cans</span></p>
+          <p>Any three 6-packs, any mix of flavors. Buy six and two of them are half off. Comes off automatically.</p>
+          <a href="#dl-picker" class="dl-link" data-pick="18">Build your 18 &rarr;</a>
+        </div>
+        <div class="dl-deal">
+          <p class="dl-deal-tag">Easiest gift</p>
+          <h3>Variety 12-pack</h3>
+          <p class="dl-deal-price">{{ v12.price | money }} <span>{{ can12 | money }} a can</span></p>
+          <p>Four of each flavor in one box{% if save12 > 0 %}, {{ save12 | money }} less than buying two 6-packs{% endif %}.</p>
+          <a href="#dl-picker" class="dl-link" data-pick="12">Pick the variety pack &rarr;</a>
+        </div>
+        {%- if refill != blank and refill.available -%}
+        <div class="dl-deal">
+          <p class="dl-deal-tag">For regulars</p>
+          <h3>Auto-Refill</h3>
+          <p class="dl-deal-price">{{ rv.price | money }} <span>for 12 cans</span></p>
+          <p>12 cans on repeat delivery for {{ can_refill | money }} a can{% if rv.compare_at_price > rv.price %}, instead of {{ rv.compare_at_price | money }}{% endif %}. Pick your flavors and how often.</p>
+          <a href="{{ refill.url }}" class="dl-link">Set up Auto-Refill &rarr;</a>
+        </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </section>
+
+  {%- comment -%} 5. WHAT'S INSIDE {%- endcomment -%}
+  <section class="dl-section dl-section-alt">
+    <div class="dl-inner">
+      <p class="dl-eyebrow">What's inside</p>
+      <h2 class="dl-h2">Three mushrooms in every can</h2>
+      <div class="dl-cards">
+        <div class="dl-card">
+          <img class="dl-card-img" src="{{ 'halloween-shroom-lionsmane.jpg' | asset_img_url: '900x' }}" alt="Lion's Mane mushroom" width="900" height="672" loading="lazy" decoding="async">
+          <h3>Lion's Mane</h3>
+          <p>Fruiting body extract. A shaggy white mushroom long used in cooking and tea.</p>
+        </div>
+        <div class="dl-card">
+          <img class="dl-card-img" src="{{ 'halloween-shroom-cordyceps.jpg' | asset_img_url: '900x' }}" alt="Cordyceps mushrooms" width="900" height="672" loading="lazy" decoding="async">
+          <h3>Cordyceps</h3>
+          <p>Fruiting body extract. A slender orange mushroom with a long history of traditional use.</p>
+        </div>
+        <div class="dl-card">
+          <img class="dl-card-img" src="{{ 'halloween-shroom-reishi.jpg' | asset_img_url: '900x' }}" alt="Reishi mushroom" width="900" height="672" loading="lazy" decoding="async">
+          <h3>Reishi</h3>
+          <p>Fruiting body extract. A glossy red-brown mushroom traditionally brewed as tea.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {%- comment -%} 6. REVIEWS: word for word from sections/reviews-section.liquid {%- endcomment -%}
+  <section class="dl-section">
+    <div class="dl-inner">
+      <p class="dl-eyebrow">Verified reviews</p>
+      <h2 class="dl-h2">What buyers say</h2>
+      <div class="dl-reviews">
+        <figure class="dl-review">
+          <div class="dl-stars" aria-label="5 out of 5 stars">★★★★★</div>
+          <blockquote>"Absolutely LOVE this product and the company. Customer service is top notch as well and I couldn't give them a bigger endorsement. Highly recommend giving them a try. Great products and carefully picked ingredients. These guys are doing it right, check them out!"</blockquote>
+          <figcaption><strong>Mike D.</strong><span>Verified Buyer &middot; Erie, CO</span></figcaption>
+        </figure>
+        <figure class="dl-review">
+          <div class="dl-stars" aria-label="5 out of 5 stars">★★★★★</div>
+          <blockquote>"Taste amazing!!"</blockquote>
+          <figcaption><strong>Gracie Matley</strong><span>Verified Buyer &middot; Los Angeles, CA</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  {%- comment -%} 7. FAQ {%- endcomment -%}
+  <section class="dl-section dl-section-alt">
+    <div class="dl-inner dl-inner-narrow">
+      <h2 class="dl-h2">Quick answers</h2>
+      <details class="dl-faq"><summary>How does Buy 2 Get 1 Half Off work?</summary><p>Add any three Fungi Fusion 6-packs to your cart and the cheapest one is 50% off at checkout. It repeats, so six 6-packs get two half off. There is no code to enter.</p></details>
+      <details class="dl-faq"><summary>Can I mix flavors?</summary><p>Yes. Any mix of Blue Raspberry, Mango Mimosa and Watermelon 6-packs counts toward the deal.</p></details>
+      <details class="dl-faq"><summary>Can I add a discount code too?</summary><p>Buy 2 Get 1 Half Off doesn't combine with other product discount codes. Shipping is free either way.</p></details>
+      <details class="dl-faq"><summary>Does it contain alcohol or caffeine?</summary><p>No. Happie Fungi Fusion is alcohol-free and caffeine-free.</p></details>
+      <details class="dl-faq"><summary>What does it taste like?</summary><p>Like a lightly sparkling fruit drink. Watermelon is clean and juicy, Mango Mimosa is tropical and lightly sweet, and Blue Raspberry is tart and bright.</p></details>
+      <details class="dl-faq"><summary>How much is shipping?</summary><p>Shipping is free on every order. Faster options are shown at checkout.</p></details>
+    </div>
+  </section>
+
+  <div class="dl-final">
+    <a href="#dl-picker" class="dl-btn">Pick your pack</a>
+  </div>
+</div>
+
+{%- comment -%} Sticky add-to-cart bar (mobile), shown once the main button scrolls out of view {%- endcomment -%}
+<div class="dl-sticky" id="dl-sticky" hidden>
+  <span class="dl-sticky-info"><strong id="dl-sticky-cans">18 cans</strong><span id="dl-sticky-price">{{ now18 | money }}</span></span>
+  <button type="button" class="dl-btn dl-sticky-btn" id="dl-sticky-atc">Add to cart</button>
+</div>
+
+<style>
+  /* Strip the site chrome on this page: logo + cart only */
+  .announcement-bar, .site-footer, #email-popup-overlay, #happie-chatbot,
+  .nav-links, .nav-signin, .hamburger, .mobile-nav, .mobile-nav-overlay { display: none !important; }
+  body { background: #FFF8EE; }
+  .nav-inner { max-width: 1120px; }
+  .nav-right { margin-left: auto; }
+
+  .dl { --dl-bg: #FFF8EE; --dl-ink: #14302A; --dl-green: #12452F; --dl-red: #C42B2B; --dl-gold: #F2B33D; --dl-teal: #50B2BD; --dl-line: rgba(20,48,42,0.12);
+        background: var(--dl-bg); color: var(--dl-ink); font-family: Inter, system-ui, sans-serif; }
+  .dl *, .dl *::before, .dl *::after { box-sizing: border-box; }
+  .dl-inner { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .dl-inner-narrow { max-width: 640px; }
+  .dl-section { padding: 64px 0; }
+  .dl-section-alt { background: #F6EBDA; }
+
+  /* Type */
+  .dl-h1, .dl-h2 { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; margin: 0; color: var(--dl-green); }
+  .dl-h1 { font-size: clamp(40px, 6vw, 72px); line-height: 1.02; letter-spacing: -0.01em; }
+  .dl-h1 em { font-style: normal; color: var(--dl-red); }
+  .dl-h2 { font-size: clamp(28px, 5vw, 42px); line-height: 1.1; text-align: center; }
+  .dl-eyebrow, .dl-kicker { text-transform: uppercase; letter-spacing: 0.18em; font-size: 12px; font-weight: 700; margin: 0 0 10px; color: var(--dl-red); }
+  .dl-eyebrow { text-align: center; }
+  .dl-lede { text-align: center; color: rgba(20,48,42,0.75); font-size: 15px; margin: 10px 0 26px; }
+
+  /* Buttons */
+  .dl-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 14px 32px; border: 0; border-radius: 50px;
+            background: var(--dl-red); color: #fff; font: 800 16px/1.2 Inter, system-ui, sans-serif; text-decoration: none; cursor: pointer;
+            box-shadow: 0 10px 26px rgba(196,43,43,0.28); transition: transform .12s ease, background .2s ease; }
+  .dl-btn:hover { transform: translateY(-1px); background: #D63A3A; color: #fff; }
+  .dl-btn:disabled { opacity: .65; cursor: default; transform: none; }
+
+  /* 1. Hero: copy left, photo right on desktop; photo on top on mobile */
+  .dl-hero { position: relative; display: grid; grid-template-columns: 1fr; margin-top: calc(-1 * var(--nav-h, 80px)); }
+  .dl-hero-media img { display: block; width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; }
+  .dl-hero-copy { padding: 28px 20px 40px; }
+  .dl-sub { font-size: 17px; line-height: 1.5; margin: 16px 0 18px; max-width: 34em; }
+  .dl-ticks { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 8px; font-size: 15px; font-weight: 600; }
+  .dl-ticks li { padding-left: 28px; position: relative; }
+  .dl-ticks li::before { content: ''; position: absolute; left: 0; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--dl-green);
+                         -webkit-mask: none; box-shadow: inset 0 0 0 5px var(--dl-green); }
+  .dl-ticks li::after { content: ''; position: absolute; left: 6px; top: 6px; width: 5px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  @media (min-width: 750px) {
+    .dl-hero { grid-template-columns: 1fr; min-height: 640px; }
+    .dl-hero-media { position: absolute; inset: 0; }
+    .dl-hero-media picture, .dl-hero-media img { width: 100%; height: 100%; }
+    .dl-hero-media img { aspect-ratio: auto; object-position: 70% 50%; }
+    .dl-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255,248,238,0.97) 0%, rgba(255,248,238,0.9) 34%, rgba(255,248,238,0) 62%); pointer-events: none; }
+    .dl-hero-copy { position: relative; z-index: 1; max-width: 1120px; width: 100%; margin: 0 auto; padding: calc(var(--nav-h, 80px) + 70px) 28px 80px; }
+    .dl-hero-copy > * { max-width: 520px; }
+  }
+
+  /* 2. Picker */
+  .dl-packs { display: grid; gap: 12px; }
+  .dl-pack { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; padding: 20px 20px; text-align: left;
+             background: #fff; color: var(--dl-ink); border: 2px solid var(--dl-line); border-radius: 18px; cursor: pointer; font: inherit; transition: border-color .15s, box-shadow .15s; }
+  .dl-pack.is-active { border-color: var(--dl-green); box-shadow: 0 8px 24px rgba(18,69,47,0.14); }
+  .dl-pack.is-active::before { content: ''; position: absolute; left: -2px; top: -2px; bottom: -2px; width: 6px; border-radius: 18px 0 0 18px; background: var(--dl-green); }
+  .dl-flag { position: absolute; top: -11px; left: 18px; background: var(--dl-red); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 30px; }
+  .dl-flag-alt { background: var(--dl-green); }
+  .dl-pack-main { display: grid; gap: 4px; }
+  .dl-pack-cans { font-size: 20px; font-weight: 800; }
+  .dl-pack-mix { font-size: 13px; color: rgba(20,48,42,0.7); }
+  .dl-pack-price { display: grid; justify-items: end; gap: 2px; text-align: right; }
+  .dl-now { font-size: 22px; font-weight: 800; color: var(--dl-green); }
+  .dl-was { font-size: 14px; color: rgba(20,48,42,0.5); }
+  .dl-percan { font-size: 12px; font-weight: 700; color: var(--dl-red); }
+  .dl-customise { display: block; margin: 16px auto 0; background: none; border: 0; color: var(--dl-green); font: 700 15px Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .dl-builder { margin-top: 14px; padding: 18px; background: #fff; border-radius: 18px; border: 1px solid var(--dl-line); }
+  .dl-builder-status { text-align: center; margin: 0 0 12px; font-size: 14px; }
+  .dl-flavours { display: grid; gap: 10px; }
+  .dl-flavour { display: flex; align-items: center; gap: 12px; }
+  .dl-flavour img { width: 28px; height: auto; }
+  .dl-flavour-name { flex: 1; font-weight: 700; }
+  .dl-stepper { display: inline-flex; align-items: center; gap: 10px; }
+  .dl-step { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--dl-green); background: #fff; color: var(--dl-green); font-size: 20px; font-weight: 700; cursor: pointer; }
+  .dl-step:disabled { opacity: .3; cursor: default; }
+  .dl-qty { min-width: 18px; text-align: center; font-weight: 800; }
+  .dl-builder-hint { text-align: center; margin: 12px 0 0; font-size: 13px; color: rgba(20,48,42,0.7); }
+  .dl-atc { width: 100%; margin-top: 22px; }
+  .dl-applied { text-align: center; font-size: 13px; margin: 10px 0 0; color: rgba(20,48,42,0.7); }
+  .dl-error { text-align: center; color: var(--dl-red); font-weight: 700; }
+
+  /* 3. Facts */
+  .dl-facts { background: var(--dl-green); color: #fff; }
+  .dl-facts ul { list-style: none; margin: 0 auto; padding: 16px 20px; max-width: 1080px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 28px;
+                 font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
+  /* 4. Deals */
+  .dl-deals { display: grid; gap: 16px; margin-top: 30px; }
+  .dl-deal { background: #fff; border-radius: 20px; padding: 26px 24px; border: 1px solid var(--dl-line); display: flex; flex-direction: column; }
+  .dl-deal-tag { margin: 0 0 8px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--dl-red); }
+  .dl-deal h3 { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 26px; margin: 0 0 6px; color: var(--dl-green); }
+  .dl-deal-price { font-size: 22px; font-weight: 800; margin: 0 0 10px; }
+  .dl-deal-price span { font-size: 14px; font-weight: 600; color: rgba(20,48,42,0.6); }
+  .dl-deal p { line-height: 1.5; }
+  .dl-link { margin-top: auto; padding-top: 8px; color: var(--dl-red); font-weight: 800; text-decoration: none; }
+  @media (min-width: 750px) { .dl-deals { grid-template-columns: repeat(3, 1fr); } }
+
+  /* 5. Inside */
+  .dl-cards { display: grid; gap: 18px; margin-top: 30px; }
+  .dl-card { background: #fff; border-radius: 20px; overflow: hidden; }
+  .dl-card-img { display: block; width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; }
+  .dl-card h3 { margin: 16px 20px 6px; font-size: 18px; color: var(--dl-green); }
+  .dl-card p { margin: 0 20px 20px; line-height: 1.5; font-size: 15px; }
+  @media (min-width: 750px) { .dl-cards { grid-template-columns: repeat(3, 1fr); } }
+
+  /* 6. Reviews */
+  .dl-reviews { display: grid; gap: 16px; margin-top: 30px; }
+  .dl-review { margin: 0; background: #fff; border-radius: 20px; padding: 24px; border: 1px solid var(--dl-line); }
+  .dl-stars { color: var(--dl-gold); letter-spacing: 2px; }
+  .dl-review blockquote { margin: 10px 0 14px; font-size: 16px; line-height: 1.55; }
+  .dl-review figcaption { display: grid; font-size: 14px; }
+  .dl-review figcaption span { color: rgba(20,48,42,0.6); }
+  @media (min-width: 750px) { .dl-reviews { grid-template-columns: 1.4fr 1fr; } }
+
+  /* 7. FAQ */
+  .dl-faq { background: #fff; border-radius: 14px; margin-top: 12px; padding: 0 18px; }
+  .dl-faq summary { cursor: pointer; padding: 18px 0; font-weight: 700; list-style: none; }
+  .dl-faq summary::-webkit-details-marker { display: none; }
+  .dl-faq summary::after { content: '+'; float: right; font-weight: 800; color: var(--dl-red); }
+  .dl-faq[open] summary::after { content: '\2212'; }
+  .dl-faq p { margin: 0 0 18px; line-height: 1.55; }
+  .dl-final { text-align: center; padding: 40px 20px 110px; }
+
+  /* Sticky bar (mobile) */
+  .dl-sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+               padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 -6px 24px rgba(0,0,0,0.12); }
+  .dl-sticky[hidden] { display: none; }
+  .dl-sticky-info { display: grid; font-size: 14px; color: var(--dl-ink); }
+  .dl-sticky-btn { min-height: 48px; padding: 10px 24px; }
+  @media (min-width: 750px) { .dl-sticky { display: none !important; } }
+</style>
+
+<script>
+(function () {
+  var SIX = {{ six }};
+  var PACKS = {
+    "18": { cans: 18, cents: {{ now18 }}, price: "{{ now18 | money }}", build: true, target: 3, mix: [1, 1, 1] },
+    "36": { cans: 36, cents: {{ now36 }}, price: "{{ now36 | money }}", build: true, target: 6, mix: [2, 2, 2] },
+    "12": { cans: 12, cents: {{ v12.price }}, price: "{{ v12.price | money }}", build: false, variantId: "{{ v12.id }}", name: {{ variety.title | json }} }
+  };
+  var LABELS = ["Blue Raspberry", "Mango Mimosa", "Watermelon"];
+
+  var packBtns  = Array.prototype.slice.call(document.querySelectorAll('.dl-pack'));
+  var flavours  = Array.prototype.slice.call(document.querySelectorAll('.dl-flavour'));
+  var atc       = document.getElementById('dl-atc');
+  var atcText   = document.getElementById('dl-atc-text');
+  var custom    = document.getElementById('dl-customise');
+  var builder   = document.getElementById('dl-builder');
+  var applied   = document.getElementById('dl-applied');
+  var countEl   = document.getElementById('dl-count');
+  var targetEl  = document.getElementById('dl-target');
+  var hintEl    = document.getElementById('dl-builder-hint');
+  var errEl     = document.getElementById('dl-error');
+  var sticky    = document.getElementById('dl-sticky');
+  var stickyBtn = document.getElementById('dl-sticky-atc');
+  if (!atc || !packBtns.length) return;
+
+  var size = PACKS[window.dlDefaultPack] ? window.dlDefaultPack : "18";
+  var counts = { "18": PACKS["18"].mix.slice(), "36": PACKS["36"].mix.slice() };
+  var busy = false;
+
+  /* Carry the ad and utm_ parameters onto the cart so they reach the order. */
+  try {
+    var attrs = { deals_ad: window.dlAd || 'b2g1' };
+    new URLSearchParams(window.location.search).forEach(function (v, k) { if (k.indexOf('utm_') === 0 && v) attrs[k] = v.slice(0, 120); });
+    fetch('/cart/update.js', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ attributes: attrs }) }).catch(function () {});
+  } catch (e) {}
+
+  function cfg() { return PACKS[size]; }
+  function total() { return counts[size].reduce(function (a, b) { return a + b; }, 0); }
+  function mixText(s) {
+    var c = counts[s], parts = [];
+    var n = PACKS[s].target === 3 ? 'Three' : 'Six';
+    if (c[0] === c[1] && c[1] === c[2]) return n + ' 6-packs · ' + (c[0] * 6) + ' of each flavor';
+    [0, 1, 2].forEach(function (i) { if (c[i] > 0) parts.push((c[i] * 6) + ' ' + LABELS[i]); });
+    return parts.join(', ');
+  }
+
+  function render() {
+    var c = cfg();
+    packBtns.forEach(function (b) {
+      var on = b.dataset.pack === size;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    ["18", "36"].forEach(function (s) {
+      var el = document.querySelector('[data-mix-label="' + s + '"]');
+      if (el) el.textContent = mixText(s);
+    });
+    custom.hidden = !c.build;
+    applied.textContent = c.build ? 'Half off is applied at checkout. No code needed.' : 'Shipping is free.';
+    if (!c.build) { builder.hidden = true; custom.setAttribute('aria-expanded', 'false'); custom.textContent = 'Choose your flavors'; }
+    var complete = true;
+    if (c.build) {
+      var t = total();
+      complete = t === c.target;
+      countEl.textContent = t;
+      targetEl.textContent = c.target;
+      flavours.forEach(function (f, i) {
+        f.querySelector('[data-count]').textContent = counts[size][i];
+        f.querySelector('.dl-minus').disabled = counts[size][i] === 0;
+        f.querySelector('.dl-plus').disabled = t >= c.target;
+      });
+      hintEl.textContent = complete ? 'Each step is one 6-pack.' : 'Add ' + (c.target - t) + ' more 6-pack' + (c.target - t === 1 ? '' : 's') + ' to finish.';
+    }
+    if (!busy) {
+      atc.disabled = !complete;
+      stickyBtn.disabled = !complete;
+      atcText.innerHTML = complete ? 'Add ' + c.cans + ' cans to cart &middot; ' + c.price : 'Finish your mix to continue';
+    }
+    document.getElementById('dl-sticky-cans').textContent = c.cans + ' cans';
+    document.getElementById('dl-sticky-price').textContent = c.price;
+  }
+
+  function pick(s) { if (PACKS[s]) { size = s; render(); } }
+  packBtns.forEach(function (b) { b.addEventListener('click', function () { pick(b.dataset.pack); }); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-pick]'), function (a) {
+    a.addEventListener('click', function () { pick(a.dataset.pick); });
+  });
+  custom.addEventListener('click', function () {
+    builder.hidden = !builder.hidden;
+    custom.setAttribute('aria-expanded', builder.hidden ? 'false' : 'true');
+    custom.textContent = builder.hidden ? 'Choose your flavors' : 'Hide the flavor picker';
+  });
+  flavours.forEach(function (f, i) {
+    f.querySelector('.dl-plus').addEventListener('click', function () { if (total() < cfg().target) { counts[size][i]++; render(); } });
+    f.querySelector('.dl-minus').addEventListener('click', function () { if (counts[size][i] > 0) { counts[size][i]--; render(); } });
+  });
+
+  function addToCart() {
+    var c = cfg();
+    if (busy || (c.build && total() !== c.target)) return;
+    var items = [], ids = [];
+    if (c.build) {
+      flavours.forEach(function (f, i) {
+        if (counts[size][i] > 0) { items.push({ id: Number(f.dataset.variant), quantity: counts[size][i] }); ids.push(f.dataset.variant); }
+      });
+    } else {
+      items.push({ id: Number(c.variantId), quantity: 1 }); ids.push(c.variantId);
+    }
+    busy = true; errEl.hidden = true;
+    atc.disabled = true; stickyBtn.disabled = true;
+    atcText.textContent = 'Adding…';
+    fetch('/cart/add.js', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ items: items }) })
+    .then(function (r) { if (!r.ok) throw new Error('add failed'); return r.json(); })
+    .then(function () {
+      atcText.textContent = '✓ Added to cart';
+      try {
+        if (window.fbq) fbq('track', 'AddToCart', { content_ids: ids, content_type: 'product', value: c.cents / 100, currency: 'USD', num_items: c.cans });
+      } catch (e) {}
+      var trigger = document.getElementById('cart-trigger');
+      if (trigger) trigger.click(); else window.location.href = '/cart';
+      setTimeout(function () { busy = false; render(); }, 1800);
+    }).catch(function () {
+      busy = false; render();
+      errEl.textContent = 'That did not go through. Please try again.';
+      errEl.hidden = false;
+    });
+  }
+  atc.addEventListener('click', addToCart);
+  stickyBtn.addEventListener('click', addToCart);
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      var e = entries[0];
+      sticky.hidden = e.isIntersecting || e.boundingClientRect.top > 0;
+    }, { threshold: 0 }).observe(atc);
+  }
+
+  render();
+})();
+</script>
