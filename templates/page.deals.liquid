@@ -150,7 +150,7 @@
         <article class="dl-card" data-card="18">
           <span class="dl-badge">Save {{ save18 | money }}</span>
           <span class="dl-ribbon">Most popular</span>
-          <div class="dl-card-img"><img src="{{ 'deals-price-4x5.jpg' | asset_img_url: '700x' }}" alt="A box of Happie Fungi Fusion cans" width="700" height="875" loading="lazy" decoding="async"></div>
+          <div class="dl-card-img"><img src="{{ 'deals-card-price.jpg' | asset_img_url: '700x' }}" alt="A box of Happie Fungi Fusion cans" width="700" height="700" loading="lazy" decoding="async"></div>
           <div class="dl-card-body">
             <h3>Holiday 18-Pack</h3>
             <p class="dl-card-sub">Three 6-packs &middot; 6 of each flavor</p>
@@ -163,7 +163,7 @@
         <article class="dl-card" data-card="36">
           <span class="dl-badge">Save {{ save36 | money }}</span>
           <span class="dl-ribbon dl-ribbon-green">Best value</span>
-          <div class="dl-card-img"><img src="{{ 'deals-host-4x5.jpg' | asset_img_url: '700x' }}" alt="Happie Fungi Fusion cans on ice in a tub" width="700" height="875" loading="lazy" decoding="async"></div>
+          <div class="dl-card-img"><img src="{{ 'deals-card-host.jpg' | asset_img_url: '700x' }}" alt="Happie Fungi Fusion cans on ice in a tub" width="700" height="700" loading="lazy" decoding="async"></div>
           <div class="dl-card-body">
             <h3>Party 36-Pack</h3>
             <p class="dl-card-sub">Six 6-packs &middot; 12 of each flavor</p>
@@ -176,7 +176,7 @@
         <article class="dl-card" data-card="12">
           {%- if save12 > 0 -%}<span class="dl-badge">Save {{ save12 | money }}</span>{%- endif -%}
           <span class="dl-ribbon dl-ribbon-gold">Perfect gift</span>
-          <div class="dl-card-img"><img src="{{ 'deals-gift-4x5.jpg' | asset_img_url: '700x' }}" alt="Happie Fungi Fusion cans in a white gift box with a red ribbon" width="700" height="875" loading="lazy" decoding="async"></div>
+          <div class="dl-card-img"><img src="{{ 'deals-card-gift.jpg' | asset_img_url: '700x' }}" alt="Happie Fungi Fusion cans in a white gift box with a red ribbon" width="700" height="700" loading="lazy" decoding="async"></div>
           <div class="dl-card-body">
             <h3>Variety 12-Pack</h3>
             <p class="dl-card-sub">4 of each flavor in one box</p>
@@ -473,7 +473,7 @@
              box-shadow: 0 10px 30px rgba(20,48,42,.08); transition: transform .2s ease, box-shadow .2s ease; }
   .dl-card:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(20,48,42,.14); }
   .dl-card.is-picked { outline: 3px solid var(--dl-red); outline-offset: -3px; }
-  .dl-card-img { aspect-ratio: 4/3.4; overflow: hidden; background: #F7EFE2; }
+  .dl-card-img { aspect-ratio: 1/1; overflow: hidden; background: #F7EFE2; }
   .dl-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .dl-card-img-product { background: #fff; aspect-ratio: 1/1; }
   .dl-card-img-product img { object-fit: contain; padding: 10px; }
