@@ -311,23 +311,51 @@
     </div>
   </section>
 
-  {%- comment -%} 8. REVIEWS: word for word from sections/reviews-section.liquid {%- endcomment -%}
+  {%- comment -%} 8. REVIEWS: word for word from sections/page-reviews.liquid + sections/reviews-section.liquid (real Amazon + Judge.me reviews). Brez mentions left out on purpose. {%- endcomment -%}
   <section class="dl-section dl-section-alt">
     <div class="dl-inner">
-      <p class="dl-eyebrow">Verified reviews</p>
+      <p class="dl-eyebrow">&#10022; Verified reviews &#10022;</p>
       <h2 class="dl-h2">What buyers say</h2>
+      <p class="dl-lede">Real reviews from Amazon and happiefusion.com buyers.</p>
       <div class="dl-reviews">
         <figure class="dl-review">
-          <div class="dl-stars" aria-label="5 out of 5 stars">★★★★★</div>
-          <blockquote>"Absolutely LOVE this product and the company. Customer service is top notch as well and I couldn't give them a bigger endorsement. Highly recommend giving them a try. Great products and carefully picked ingredients. These guys are doing it right, check them out!"</blockquote>
-          <figcaption><strong>Mike D.</strong><span>Verified Buyer &middot; Erie, CO</span></figcaption>
+          <div class="dl-rev-top"><span class="dl-stars" aria-label="5 out of 5 stars">★★★★★</span><span class="dl-rev-flavor dl-rev-mango">Mango</span></div>
+          <p class="dl-rev-title">Great for holiday mocktails</p>
+          <blockquote>"I was a lil scared because it was made with mushrooms but it was really good, tastes like a carbonated mango drink. I've been trying to cut back on alcohol so this was great when I made mango mocktails."</blockquote>
+          <figcaption><span class="dl-rev-av" aria-hidden="true">SA</span><span><strong>Shanice Adina</strong><small>Verified Amazon Purchase</small></span></figcaption>
         </figure>
         <figure class="dl-review">
-          <div class="dl-stars" aria-label="5 out of 5 stars">★★★★★</div>
+          <div class="dl-rev-top"><span class="dl-stars" aria-label="5 out of 5 stars">★★★★★</span></div>
+          <p class="dl-rev-title">These guys are doing it right</p>
+          <blockquote>"Absolutely LOVE this product and the company. Customer service is top notch as well and I couldn't give them a bigger endorsement. Highly recommend giving them a try. Great products and carefully picked ingredients. These guys are doing it right, check them out!"</blockquote>
+          <figcaption><span class="dl-rev-av" aria-hidden="true">MD</span><span><strong>Mike D.</strong><small>Verified Buyer &middot; Erie, CO</small></span></figcaption>
+        </figure>
+        <figure class="dl-review">
+          <div class="dl-rev-top"><span class="dl-stars" aria-label="5 out of 5 stars">★★★★★</span><span class="dl-rev-flavor dl-rev-mango">Mango</span></div>
+          <p class="dl-rev-title">Love it, replaced morning coffee</p>
+          <blockquote>"My wife and I have replaced morning coffee with this drink and we are loving it. Big fan of mango and blueberry flavors."</blockquote>
+          <figcaption><span class="dl-rev-av" aria-hidden="true">NG</span><span><strong>Nicole G</strong><small>Verified Amazon Purchase</small></span></figcaption>
+        </figure>
+        <figure class="dl-review">
+          <div class="dl-rev-top"><span class="dl-stars" aria-label="5 out of 5 stars">★★★★★</span><span class="dl-rev-flavor dl-rev-blue">Blue Raspberry</span></div>
+          <p class="dl-rev-title">Delicious and fun!</p>
+          <blockquote>"I really enjoy this drink. This is truly a Blue Raspberry Delight!! Sooo good!!"</blockquote>
+          <figcaption><span class="dl-rev-av" aria-hidden="true">B</span><span><strong>Brenda</strong><small>Verified Amazon Purchase</small></span></figcaption>
+        </figure>
+        <figure class="dl-review">
+          <div class="dl-rev-top"><span class="dl-stars" aria-label="5 out of 5 stars">★★★★★</span><span class="dl-rev-flavor dl-rev-mango">Mango</span></div>
+          <p class="dl-rev-title">More than just a sparkling drink</p>
+          <blockquote>"Happie Fungi Fusion Mango is more than just a tasty sparkling drink, it's a smart pick when you want something flavorful and functional."</blockquote>
+          <figcaption><span class="dl-rev-av" aria-hidden="true">MG</span><span><strong>Maria Goncalves</strong><small>Verified Amazon Purchase</small></span></figcaption>
+        </figure>
+        <figure class="dl-review">
+          <div class="dl-rev-top"><span class="dl-stars" aria-label="5 out of 5 stars">★★★★★</span></div>
+          <p class="dl-rev-title">Taste amazing</p>
           <blockquote>"Taste amazing!!"</blockquote>
-          <figcaption><strong>Gracie Matley</strong><span>Verified Buyer &middot; Los Angeles, CA</span></figcaption>
+          <figcaption><span class="dl-rev-av" aria-hidden="true">GM</span><span><strong>Gracie Matley</strong><small>Verified Buyer &middot; Los Angeles, CA</small></span></figcaption>
         </figure>
       </div>
+      <p class="dl-rev-more"><a href="/pages/reviews">Read more reviews &rarr;</a></p>
     </div>
   </section>
 
@@ -535,14 +563,28 @@
   .dl-shroom h3 { margin: 16px 20px 6px; font-size: 18px; color: var(--dl-green); }
   .dl-shroom p { margin: 0 20px 20px; line-height: 1.5; font-size: 15px; }
 
-  /* Reviews */
-  .dl-reviews { display: grid; gap: 16px; margin-top: 30px; }
-  .dl-review { margin: 0; background: #fff; border-radius: 20px; padding: 24px; border: 1px solid var(--dl-line); }
+  /* Reviews: swipe row on phones, 3-column grid on desktop */
+  .dl-reviews { display: grid; grid-auto-flow: column; grid-auto-columns: 84%; gap: 14px; margin: 28px -20px 0; padding: 4px 20px 14px;
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .dl-reviews::-webkit-scrollbar { display: none; }
+  .dl-review { margin: 0; background: #fff; border-radius: 20px; padding: 22px; border: 1px solid var(--dl-line); scroll-snap-align: center;
+    display: flex; flex-direction: column; box-shadow: 0 6px 18px rgba(20,48,42,0.06); }
+  .dl-rev-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .dl-stars { color: var(--dl-gold); letter-spacing: 2px; }
-  .dl-review blockquote { margin: 10px 0 14px; font-size: 16px; line-height: 1.55; }
-  .dl-review figcaption { display: grid; font-size: 14px; }
-  .dl-review figcaption span { color: rgba(20,48,42,0.6); }
-  @media (min-width: 750px) { .dl-reviews { grid-template-columns: 1.4fr 1fr; } }
+  .dl-rev-flavor { font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; padding: 3px 10px; border-radius: 50px; }
+  .dl-rev-mango { background: #FFF1D6; color: #9A5B00; }
+  .dl-rev-blue { background: #E3EAFF; color: #2347B8; }
+  .dl-rev-title { margin: 12px 0 0; font-weight: 800; font-size: 15px; color: var(--dl-green); }
+  .dl-review blockquote { margin: 8px 0 16px; font-size: 15px; line-height: 1.55; flex: 1; }
+  .dl-review figcaption { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .dl-review figcaption > span:last-child { display: grid; }
+  .dl-review figcaption small { color: rgba(20,48,42,0.6); font-size: 12px; }
+  .dl-rev-av { width: 36px; height: 36px; border-radius: 50%; background: var(--dl-green); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px; flex: none; }
+  .dl-rev-more { text-align: center; margin: 18px 0 0; font-weight: 700; }
+  .dl-rev-more a { color: var(--dl-red); }
+  @media (min-width: 750px) {
+    .dl-reviews { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(3, 1fr); overflow: visible; margin: 30px 0 0; padding: 0; }
+  }
 
   /* FAQ */
   .dl-faq { background: #fff; border-radius: 14px; margin-top: 12px; padding: 0 18px; border: 1px solid var(--dl-line); }
