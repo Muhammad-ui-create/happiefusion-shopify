@@ -42,7 +42,9 @@
 {%- endif -%}
 
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet"></noscript>
 
 {%- comment -%} Snowfall over the whole page (decorative, pointer-events off, paused for reduced motion) {%- endcomment -%}
 <div class="dl-snow" aria-hidden="true">{% for i in (1..36) %}<i></i>{% endfor %}</div>
@@ -64,12 +66,25 @@
   {%- comment -%} 1. HERO. The inline script below swaps image, headline and kicker from ?ad= before first paint. {%- endcomment -%}
   <section class="dl-hero" id="dl-hero">
     <div class="dl-hero-media">
-      <picture id="dl-hero-pic">
-        <source media="(max-width: 749px)" srcset="{{ 'deals-host-4x5.jpg' | asset_img_url: '720x' }} 720w, {{ 'deals-host-4x5.jpg' | asset_img_url: '1080x' }} 1080w" sizes="100vw">
-        <img src="{{ 'deals-host-16x9.jpg' | asset_img_url: '1920x' }}"
-             srcset="{{ 'deals-host-16x9.jpg' | asset_img_url: '1280x' }} 1280w, {{ 'deals-host-16x9.jpg' | asset_img_url: '1920x' }} 1920w" sizes="100vw"
-             alt="Cans of Happie Fungi Fusion on ice in a tub with holiday greenery" width="1920" height="1072" fetchpriority="high" decoding="async">
-      </picture>
+      {%- comment -%} Only the photo for the clicked ad is requested: the script writes the <picture> during parsing, before anything else downloads. {%- endcomment -%}
+      <script>
+      (function () {
+        var U = {
+          {%- for n in (1..4) -%}{%- case n -%}{%- when 1 -%}{%- assign k = 'price' -%}{%- when 2 -%}{%- assign k = 'gift' -%}{%- when 3 -%}{%- assign k = 'toast' -%}{%- else -%}{%- assign k = 'host' -%}{%- endcase %}
+          {{ k }}: ["{{ 'deals-' | append: k | append: '-16x9-1280.webp' | asset_url }}", "{{ 'deals-' | append: k | append: '-16x9-1920.webp' | asset_url }}", "{{ 'deals-' | append: k | append: '-4x5-640.webp' | asset_url }}", "{{ 'deals-' | append: k | append: '-4x5-960.webp' | asset_url }}"]{% unless forloop.last %},{% endunless %}
+          {%- endfor %}
+        };
+        var ALT = { price: 'A box of Happie Fungi Fusion cans on a kitchen counter', gift: 'Cans of Happie Fungi Fusion in a white gift box with a red ribbon',
+                    toast: 'Two people toasting with cans of Happie Fungi Fusion at a holiday table', host: 'Cans of Happie Fungi Fusion on ice in a tub with holiday greenery' };
+        var q = new URLSearchParams(window.location.search);
+        var ad = (q.get('ad') || q.get('utm_content') || '').toLowerCase();
+        var k = U[ad] ? ad : 'host', u = U[k];
+        document.currentScript.insertAdjacentHTML('afterend',
+          '<picture id="dl-hero-pic"><source media="(max-width: 749px)" srcset="' + u[2] + ' 640w, ' + u[3] + ' 960w" sizes="100vw">' +
+          '<img src="' + u[1] + '" srcset="' + u[0] + ' 1280w, ' + u[1] + ' 1920w" sizes="100vw" alt="' + ALT[k] + '" width="1920" height="1072" fetchpriority="high" decoding="async"></picture>');
+      })();
+      </script>
+      <noscript><picture id="dl-hero-pic"><source media="(max-width: 749px)" srcset="{{ 'deals-host-4x5-640.webp' | asset_url }} 640w, {{ 'deals-host-4x5-960.webp' | asset_url }} 960w" sizes="100vw"><img src="{{ 'deals-host-16x9-1920.webp' | asset_url }}" alt="Cans of Happie Fungi Fusion on ice in a tub with holiday greenery" width="1920" height="1072"></picture></noscript>
       <div class="dl-seal" aria-hidden="true">
         <span class="dl-seal-top">3rd 6-pack</span>
         <span class="dl-seal-big">50%</span>
@@ -107,32 +122,17 @@
   <script>
   (function () {
     var HERO = {
-      price: { k: 'All 3 flavors &middot; ships free', h: '$3.50 a can. <em>Or less.</em>', s: 'The Variety 12-pack is {{ v12.price | money }}. Grab three 6-packs instead and the third is half off, so it drops to {{ can18 | money }} a can.', pick: '12',
-        alt: 'A box of Happie Fungi Fusion cans on a kitchen counter',
-        w: ['{{ 'deals-price-16x9.jpg' | asset_img_url: '1280x' }}', '{{ 'deals-price-16x9.jpg' | asset_img_url: '1920x' }}'],
-        m: ['{{ 'deals-price-4x5.jpg' | asset_img_url: '720x' }}', '{{ 'deals-price-4x5.jpg' | asset_img_url: '1080x' }}'] },
-      gift: { k: 'Holiday gift &middot; ships free', h: 'The gift they’ll actually <em>crack open.</em>', s: 'All 3 flavors in one box, sparkling, alcohol-free and caffeine-free. Gifting more than one? Buy 2 six-packs and the third is half off.', pick: '12',
-        alt: 'Cans of Happie Fungi Fusion in a white gift box with a red ribbon',
-        w: ['{{ 'deals-gift-16x9.jpg' | asset_img_url: '1280x' }}', '{{ 'deals-gift-16x9.jpg' | asset_img_url: '1920x' }}'],
-        m: ['{{ 'deals-gift-4x5.jpg' | asset_img_url: '720x' }}', '{{ 'deals-gift-4x5.jpg' | asset_img_url: '1080x' }}'] },
-      toast: { k: 'Alcohol-free &middot; ships free', h: 'Swap the wine. <em>Keep the toast.</em>', s: 'Everyone at the table gets something to raise. Mix any three 6-packs and the third is half off.', pick: '18',
-        alt: 'Two people toasting with cans of Happie Fungi Fusion at a holiday table',
-        w: ['{{ 'deals-toast-16x9.jpg' | asset_img_url: '1280x' }}', '{{ 'deals-toast-16x9.jpg' | asset_img_url: '1920x' }}'],
-        m: ['{{ 'deals-toast-4x5.jpg' | asset_img_url: '720x' }}', '{{ 'deals-toast-4x5.jpg' | asset_img_url: '1080x' }}'] },
-      host: { k: 'Hosting? &middot; ships free', h: 'Drinks: <em>done.</em>', s: '36 cans for the whole party. Buy 2 Get 1 Half Off applies twice, so you save {{ save36 | money }} and pay {{ can36 | money }} a can.', pick: '36',
-        alt: 'Cans of Happie Fungi Fusion on ice in a tub with holiday greenery',
-        w: ['{{ 'deals-host-16x9.jpg' | asset_img_url: '1280x' }}', '{{ 'deals-host-16x9.jpg' | asset_img_url: '1920x' }}'],
-        m: ['{{ 'deals-host-4x5.jpg' | asset_img_url: '720x' }}', '{{ 'deals-host-4x5.jpg' | asset_img_url: '1080x' }}'] }
+      price: { k: 'All 3 flavors &middot; ships free', h: '$3.50 a can. <em>Or less.</em>', s: 'The Variety 12-pack is {{ v12.price | money }}. Grab three 6-packs instead and the third is half off, so it drops to {{ can18 | money }} a can.', pick: '12' },
+      gift: { k: 'Holiday gift &middot; ships free', h: 'The gift they’ll actually <em>crack open.</em>', s: 'All 3 flavors in one box, sparkling, alcohol-free and caffeine-free. Gifting more than one? Buy 2 six-packs and the third is half off.', pick: '12' },
+      toast: { k: 'Alcohol-free &middot; ships free', h: 'Swap the wine. <em>Keep the toast.</em>', s: 'Everyone at the table gets something to raise. Mix any three 6-packs and the third is half off.', pick: '18' },
+      host: { k: 'Hosting? &middot; ships free', h: 'Drinks: <em>done.</em>', s: '36 cans for the whole party. Buy 2 Get 1 Half Off applies twice, so you save {{ save36 | money }} and pay {{ can36 | money }} a can.', pick: '36' }
     };
     var q = new URLSearchParams(window.location.search);
     var ad = (q.get('ad') || q.get('utm_content') || '').toLowerCase();
     window.dlAd = HERO[ad] ? ad : 'b2g1';
     window.dlPick = HERO[ad] ? HERO[ad].pick : '18';
     if (!HERO[ad]) return;
-    var c = HERO[ad], pic = document.getElementById('dl-hero-pic');
-    pic.querySelector('source').srcset = c.m[0] + ' 720w, ' + c.m[1] + ' 1080w';
-    var img = pic.querySelector('img');
-    img.src = c.w[1]; img.srcset = c.w[0] + ' 1280w, ' + c.w[1] + ' 1920w'; img.alt = c.alt;
+    var c = HERO[ad];
     document.getElementById('dl-kicker').innerHTML = c.k;
     document.getElementById('dl-h1').innerHTML = c.h;
     document.getElementById('dl-sub').textContent = c.s;
@@ -150,7 +150,7 @@
         <article class="dl-card" data-card="18">
           <span class="dl-badge">Save {{ save18 | money }}</span>
           <span class="dl-ribbon">Most popular</span>
-          <div class="dl-card-img"><img src="{{ 'deals-card-price.jpg' | asset_img_url: '700x' }}" alt="A box of Happie Fungi Fusion cans" width="700" height="700" loading="lazy" decoding="async"></div>
+          <div class="dl-card-img"><img src="{{ 'deals-card-price-700.webp' | asset_url }}" srcset="{{ 'deals-card-price-400.webp' | asset_url }} 400w, {{ 'deals-card-price-700.webp' | asset_url }} 700w" sizes="(min-width: 750px) 340px, 92vw" alt="A box of Happie Fungi Fusion cans" width="700" height="700" loading="lazy" decoding="async"></div>
           <div class="dl-card-body">
             <h3>Holiday 18-Pack</h3>
             <p class="dl-card-sub">Three 6-packs &middot; 6 of each flavor</p>
@@ -163,7 +163,7 @@
         <article class="dl-card" data-card="36">
           <span class="dl-badge">Save {{ save36 | money }}</span>
           <span class="dl-ribbon dl-ribbon-green">Best value</span>
-          <div class="dl-card-img"><img src="{{ 'deals-card-host.jpg' | asset_img_url: '700x' }}" alt="Happie Fungi Fusion cans on ice in a tub" width="700" height="700" loading="lazy" decoding="async"></div>
+          <div class="dl-card-img"><img src="{{ 'deals-card-host-700.webp' | asset_url }}" srcset="{{ 'deals-card-host-400.webp' | asset_url }} 400w, {{ 'deals-card-host-700.webp' | asset_url }} 700w" sizes="(min-width: 750px) 340px, 92vw" alt="Happie Fungi Fusion cans on ice in a tub" width="700" height="700" loading="lazy" decoding="async"></div>
           <div class="dl-card-body">
             <h3>Party 36-Pack</h3>
             <p class="dl-card-sub">Six 6-packs &middot; 12 of each flavor</p>
@@ -176,7 +176,7 @@
         <article class="dl-card" data-card="12">
           {%- if save12 > 0 -%}<span class="dl-badge">Save {{ save12 | money }}</span>{%- endif -%}
           <span class="dl-ribbon dl-ribbon-gold">Perfect gift</span>
-          <div class="dl-card-img"><img src="{{ 'deals-card-gift.jpg' | asset_img_url: '700x' }}" alt="Happie Fungi Fusion cans in a white gift box with a red ribbon" width="700" height="700" loading="lazy" decoding="async"></div>
+          <div class="dl-card-img"><img src="{{ 'deals-card-gift-700.webp' | asset_url }}" srcset="{{ 'deals-card-gift-400.webp' | asset_url }} 400w, {{ 'deals-card-gift-700.webp' | asset_url }} 700w" sizes="(min-width: 750px) 340px, 92vw" alt="Happie Fungi Fusion cans in a white gift box with a red ribbon" width="700" height="700" loading="lazy" decoding="async"></div>
           <div class="dl-card-body">
             <h3>Variety 12-Pack</h3>
             <p class="dl-card-sub">4 of each flavor in one box</p>
@@ -395,13 +395,13 @@
   .dl-promo-sep { opacity: .7; }
   .dl-lights { position: absolute; left: 0; right: 0; bottom: -9px; height: 18px; display: flex; justify-content: space-around; pointer-events: none; z-index: 2; }
   .dl-lights::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: #2A3A2F; }
-  .dl-lights span { position: relative; width: 9px; height: 14px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; margin-top: 2px; animation: dl-glow 1.6s ease-in-out infinite; }
+  .dl-lights span { position: relative; width: 9px; height: 14px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; margin-top: 2px; box-shadow: 0 0 8px 1px currentColor; animation: dl-glow 1.6s ease-in-out infinite; will-change: opacity; }
   .dl-lights span::before { content: ''; position: absolute; top: -3px; left: 2px; width: 5px; height: 4px; background: #3A4A3F; border-radius: 1px; }
   .dl-lights span:nth-child(4n+1) { background: #FFD54A; color: #FFD54A; }
   .dl-lights span:nth-child(4n+2) { background: #3FD07A; color: #3FD07A; animation-delay: .4s; }
   .dl-lights span:nth-child(4n+3) { background: #4FB3FF; color: #4FB3FF; animation-delay: .8s; }
   .dl-lights span:nth-child(4n)   { background: #FF6B6B; color: #FF6B6B; animation-delay: 1.2s; }
-  @keyframes dl-glow { 0%,100% { box-shadow: 0 0 10px 2px currentColor; opacity: 1; } 50% { box-shadow: 0 0 2px 0 currentColor; opacity: .55; } }
+  @keyframes dl-glow { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
 
   /* Type */
   .dl-h1, .dl-h2 { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; margin: 0; color: var(--dl-green); }
