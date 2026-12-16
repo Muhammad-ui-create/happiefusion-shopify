@@ -388,6 +388,7 @@
 
   /* Promo bar + string lights */
   .dl-promo { position: relative; z-index: 30; background: var(--dl-red); color: #fff; text-align: center; padding: 18px 12px 10px; margin-top: calc(-1 * var(--nav-h, 80px)); padding-top: calc(var(--nav-h, 80px) + 14px); }
+  @media (max-width: 749px) { .dl-promo { padding-top: calc(var(--nav-h, 72px) + 22px); } }
   .dl-promo-text { margin: 0; font-size: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; align-items: center; }
   .dl-promo-text strong { letter-spacing: .02em; }
   .dl-promo-timer b { font-variant-numeric: tabular-nums; background: rgba(0,0,0,.18); padding: 2px 8px; border-radius: 6px; }
@@ -425,8 +426,10 @@
   /* 1. Hero */
   .dl-hero { position: relative; display: grid; }
   .dl-hero-media { position: relative; }
+  .dl-hero-media::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 38%; z-index: 1; pointer-events: none;
+                          background: linear-gradient(to bottom, rgba(255,248,238,0) 0%, rgba(255,248,238,0.55) 45%, #FFF8EE 100%); }
   .dl-hero-media img { display: block; width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; }
-  .dl-seal { position: absolute; right: 16px; bottom: 16px; width: 112px; height: 112px; border-radius: 50%; background: var(--dl-red); color: #fff; z-index: 2;
+  .dl-seal { position: absolute; right: 14px; top: 26px; width: 112px; height: 112px; border-radius: 50%; background: var(--dl-red); color: #fff; z-index: 2;
              display: grid; place-content: center; text-align: center; transform: rotate(-10deg); box-shadow: 0 10px 24px rgba(0,0,0,.25);
              outline: 3px dashed rgba(255,255,255,.7); outline-offset: -9px; }
   .dl-seal-top, .dl-seal-bot { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; line-height: 1.1; }
@@ -449,7 +452,8 @@
     .dl-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #FFF8EE 0%, #FFF8EE 36%, rgba(255,248,238,0.85) 42%, rgba(255,248,238,0) 54%); pointer-events: none; }
     .dl-hero-copy { max-width: 1160px; width: 100%; margin: 0 auto; padding: 64px 28px 70px; }
     .dl-hero-copy > * { max-width: 520px; }
-    .dl-seal { right: 6%; bottom: 8%; width: 150px; height: 150px; z-index: 2; }
+    .dl-hero-media::after { height: 22%; }
+    .dl-seal { top: auto; right: 6%; bottom: 8%; width: 150px; height: 150px; z-index: 2; }
     .dl-seal-big { font-size: 52px; }
     .dl-seal-top, .dl-seal-bot { font-size: 13px; }
   }
