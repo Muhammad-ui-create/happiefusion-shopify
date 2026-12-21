@@ -112,15 +112,16 @@
         </div>
       </div>
 
-      <div class="byo-card byo-card-mango" data-flavor="Mango Mimosa">
+      <div class="byo-card byo-card-mango{% unless p_mango.available %} is-soldout{% endunless %}" data-flavor="Mango Mimosa"{% unless p_mango.available %} data-soldout="1"{% endunless %}>
         <div class="byo-card-accent" aria-hidden="true"></div>
+        {%- unless p_mango.available -%}<span class="byo-soldout-tag">Sold out for now</span>{%- endunless -%}
         <div class="byo-card-img">
           {%- if p_mango.featured_image -%}
             <img src="{{ p_mango.featured_image | image_url: width: 700 }}" alt="Mango Mimosa 6-pack" width="400" height="400" loading="lazy" />
           {%- endif -%}
         </div>
         <div class="byo-card-name">Mango Mimosa</div>
-        <div class="byo-card-note">Tropical &amp; lightly sweet</div>
+        <div class="byo-card-note">{% if p_mango.available %}Tropical &amp; lightly sweet{% else %}Back soon. Pick Blue Raspberry or Watermelon{% endif %}</div>
         <div class="byo-card-unit" data-unit-label>6-pack · 6 cans</div>
         <div class="byo-stepper">
           <button type="button" class="byo-btn byo-minus" aria-label="Remove one Mango Mimosa 6-pack">−</button>
@@ -529,6 +530,12 @@
   .byo-btn:hover:not(:disabled) { background: var(--green, #2D6A4F); color: #fff; transform: translateY(-1px); }
   .byo-btn:active:not(:disabled) { transform: translateY(0) scale(0.96); }
   .byo-btn:disabled { opacity: 0.30; cursor: not-allowed; box-shadow: none; }
+  /* Sold-out flavor: stays visible so people know it exists, but can't be picked */
+  .byo-card { position: relative; }
+  .byo-card.is-soldout { border-color: rgba(0,0,0,.08); background: #F6F6F4; }
+  .byo-card.is-soldout .byo-card-img img { filter: grayscale(1); opacity: .55; }
+  .byo-card.is-soldout .byo-card-name, .byo-card.is-soldout .byo-card-note { color: #8A8F8C; }
+  .byo-soldout-tag { position: absolute; top: 14px; right: 14px; z-index: 2; background: #16181B; color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; padding: 5px 10px; border-radius: 50px; }
   .byo-qty { font-size: 24px; font-weight: 900; min-width: 30px; transition: color .2s; }
   .byo-card-blue.has-cans  .byo-qty { color: #3B6FF0; }
   .byo-card-mango.has-cans .byo-qty { color: #D98A0F; }
@@ -676,14 +683,18 @@
         { mix: [1,1,1], label: "Even Mix · 1 of each", dots: ["#3B6FF0","#F5A623","#E84C6B"] },
         { mix: [3,0,0], label: "All Blue Raspberry", dots: ["#3B6FF0"] },
         { mix: [0,3,0], label: "All Mango", dots: ["#F5A623"] },
-        { mix: [0,0,3], label: "All Watermelon", dots: ["#E84C6B"] }
+        { mix: [0,0,3], label: "All Watermelon", dots: ["#E84C6B"] },
+        { mix: [2,0,1], label: "Blue-Heavy Mix", dots: ["#3B6FF0","#3B6FF0","#E84C6B"], alt: true },
+        { mix: [1,0,2], label: "Melon-Heavy Mix", dots: ["#E84C6B","#E84C6B","#3B6FF0"], alt: true }
       ] },
     "18": { target: 3, unit: 6, unitLabel: "6-pack", variantId: "{{ v18.id }}", cents: {{ v18.price }}, price: "{{ v18.price | money }}", compare: "{{ v18.compare_at_price | money }}", save: "SAVE {{ v18.compare_at_price | minus: v18.price | money }}", percan: "$4.00 per can", pct: "",
       presets: [
         { mix: [1,1,1], label: "Even Mix · 1 of each", dots: ["#3B6FF0","#F5A623","#E84C6B"] },
         { mix: [3,0,0], label: "All Blue Raspberry", dots: ["#3B6FF0"] },
         { mix: [0,3,0], label: "All Mango", dots: ["#F5A623"] },
-        { mix: [0,0,3], label: "All Watermelon", dots: ["#E84C6B"] }
+        { mix: [0,0,3], label: "All Watermelon", dots: ["#E84C6B"] },
+        { mix: [2,0,1], label: "Blue-Heavy Mix", dots: ["#3B6FF0","#3B6FF0","#E84C6B"], alt: true },
+        { mix: [1,0,2], label: "Melon-Heavy Mix", dots: ["#E84C6B","#E84C6B","#3B6FF0"], alt: true }
       ] },
     "24": { target: 4, unit: 6, unitLabel: "6-pack", variantId: "{{ v24.id }}", cents: {{ v24.price }}, price: "{{ v24.price | money }}", compare: "{{ v24.compare_at_price | money }}", save: "SAVE {{ v24.compare_at_price | minus: v24.price | money }}", percan: "$4.00 per can", pct: "",
       presets: [
@@ -691,7 +702,8 @@
         { mix: [1,1,2], label: "Melon-Heavy Mix", dots: ["#E84C6B","#E84C6B","#3B6FF0","#F5A623"] },
         { mix: [4,0,0], label: "All Blue Raspberry", dots: ["#3B6FF0"] },
         { mix: [0,4,0], label: "All Mango", dots: ["#F5A623"] },
-        { mix: [0,0,4], label: "All Watermelon", dots: ["#E84C6B"] }
+        { mix: [0,0,4], label: "All Watermelon", dots: ["#E84C6B"] },
+        { mix: [2,0,2], label: "Even Mix · Blue + Melon", dots: ["#3B6FF0","#3B6FF0","#E84C6B","#E84C6B"], alt: true }
       ] }
   };
 
@@ -716,13 +728,21 @@
   if (!cards.length || !atc) return;
 
   var counts = cards.map(function() { return 0; });
+  /* Flavors that are out of stock (card has data-soldout) can't be added */
+  var sold = cards.map(function(c) { return c.dataset.soldout === '1'; });
+  var anySold = sold.indexOf(true) !== -1;
+  function presetOk(p) {
+    if (p.alt && !anySold) return false;
+    for (var i = 0; i < p.mix.length; i++) { if (p.mix[i] > 0 && sold[i]) return false; }
+    return true;
+  }
 
   function cfg() { return SIZES[size]; }
   function total() { return counts.reduce(function(a, b) { return a + b; }, 0); }
 
   function renderPresets() {
     presetsEl.innerHTML = '';
-    cfg().presets.forEach(function(p) {
+    cfg().presets.filter(presetOk).forEach(function(p) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'byo-preset';
@@ -742,7 +762,7 @@
       card.querySelector('[data-count]').textContent = counts[i];
       card.classList.toggle('has-cans', counts[i] > 0);
       card.querySelector('.byo-minus').disabled = counts[i] === 0;
-      card.querySelector('.byo-plus').disabled  = t >= TARGET;
+      card.querySelector('.byo-plus').disabled  = sold[i] || t >= TARGET;
       card.querySelector('.byo-minus').setAttribute('aria-label', 'Remove one ' + card.dataset.flavor + ' ' + ULABEL);
       card.querySelector('.byo-plus').setAttribute('aria-label', 'Add one ' + card.dataset.flavor + ' ' + ULABEL);
     });
@@ -789,7 +809,7 @@
 
   cards.forEach(function(card, i) {
     card.querySelector('.byo-plus').addEventListener('click', function() {
-      if (total() < cfg().target) { counts[i]++; render(); }
+      if (!sold[i] && total() < cfg().target) { counts[i]++; render(); }
     });
     card.querySelector('.byo-minus').addEventListener('click', function() {
       if (counts[i] > 0) { counts[i]--; render(); }

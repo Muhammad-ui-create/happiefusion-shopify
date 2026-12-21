@@ -39,7 +39,7 @@
         {%- assign fp = all_products[h] -%}
         <a class="ffd-flavor" href="{{ fp.url }}">
           {%- if fp.featured_image -%}<img src="{{ fp.featured_image | image_url: width: 600 }}" alt="Happie Fungi Fusion {{ fl_names[forloop.index0] }}" width="600" height="600" loading="lazy">{%- endif -%}
-          <b>{{ fl_names[forloop.index0] }}</b>
+          <b>{{ fl_names[forloop.index0] }}{% unless fp.available %} <em class="ffd-soldout-tag">Sold out for now</em>{% endunless %}</b>
           <p>{{ fl_notes[forloop.index0] }}</p>
           <span>See the flavor &rarr;</span>
         </a>
@@ -66,6 +66,7 @@
 .ffd-flavor:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(0,0,0,.1);}
 .ffd-flavor img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;}
 .ffd-flavor b{display:block;font-size:18px;font-weight:900;margin:16px 20px 4px;}
+.ffd-soldout-tag{font-style:normal;display:inline-block;vertical-align:middle;margin-left:6px;background:#16181B;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:4px 9px;border-radius:50px;}
 .ffd-flavor p{font-size:14px;color:#555;margin:0 20px 10px;line-height:1.5;}
 .ffd-flavor span{display:block;font-size:13.5px;font-weight:800;color:var(--ffd-green);margin:0 20px 20px;}
 @media(max-width:820px){.ffd-grid{grid-template-columns:1fr;}.ffd-sec{margin-top:48px;}}

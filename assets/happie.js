@@ -228,7 +228,8 @@
     ];
     var inCart = {};
     cart.items.forEach(function(it) { if (it.handle) inCart[it.handle] = true; });
-    var suggestion = candidates.find(function(c) { return !inCart[c.handle]; });
+    var soldOut = window.hfSoldOut || [];
+    var suggestion = candidates.find(function(c) { return !inCart[c.handle] && soldOut.indexOf(c.handle) === -1; });
     if (!suggestion) return;
 
     var up = document.createElement('div');

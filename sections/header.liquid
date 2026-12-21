@@ -57,6 +57,10 @@
   </div>
 </nav>
 
+{%- comment -%} Products that are sold out right now, so the cart drawer never suggests them (assets/happie.js) {%- endcomment -%}
+{%- assign _so_handles = 'fungi-fusion-auto-refill,blue-razzberry-fungi-powered-seltzer,mango-mimosa-fungi-powered-seltzer,watermelon-fungi-powered-seltzer' | split: ',' -%}
+<script>window.hfSoldOut=[{%- assign _so_first = true -%}{%- for _h in _so_handles -%}{%- assign _sp = all_products[_h] -%}{%- if _sp != empty and _sp.available == false -%}{%- unless _so_first -%},{%- endunless -%}{{ _h | json }}{%- assign _so_first = false -%}{%- endif -%}{%- endfor -%}];</script>
+
 {% schema %}
 {
   "name": "Header",

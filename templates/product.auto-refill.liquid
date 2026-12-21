@@ -65,6 +65,7 @@
 
         <p class="arf-lbl">Choose your mix</p>
         <div class="arf-row" id="arf-mixes"></div>
+        {%- unless p_mango.available -%}<p class="arf-soldnote">Mango Mimosa is sold out for now, so mixes with Mango are paused. It will be back soon.</p>{%- endunless -%}
 
         {%- if sp_group.selling_plans.size > 1 -%}
           <p class="arf-lbl">Delivery</p>
@@ -138,9 +139,9 @@
         {%- assign fl_prods = 'blue-razzberry-fungi-powered-seltzer|mango-mimosa-fungi-powered-seltzer|watermelon-fungi-powered-seltzer' | split: '|' -%}
         {%- for h in fl_prods -%}
           {%- assign fp = all_products[h] -%}
-          <a class="arf-flavor" href="{{ fp.url }}">
+          <a class="arf-flavor{% unless fp.available %} is-soldout{% endunless %}" href="{{ fp.url }}">
             {%- if fp.featured_image -%}<img src="{{ fp.featured_image | image_url: width: 600 }}" alt="Happie Fungi Fusion {{ fl_names[forloop.index0] }}" width="600" height="600" loading="lazy">{%- endif -%}
-            <b>{{ fl_names[forloop.index0] }}</b>
+            <b>{{ fl_names[forloop.index0] }}{% unless fp.available %} <em class="arf-soldout-tag">Sold out for now</em>{% endunless %}</b>
             <p>{{ fl_notes[forloop.index0] }}</p>
             <span>See the flavor &rarr;</span>
           </a>
@@ -229,6 +230,11 @@
 .arf-flavor{display:block;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:20px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 4px 18px rgba(0,0,0,.05);transition:transform .2s,box-shadow .2s;}
 .arf-flavor:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(0,0,0,.1);}
 .arf-flavor img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;}
+.arf-flavor.is-soldout img{filter:grayscale(1);opacity:.55;}
+.arf-soldout-tag{font-style:normal;display:inline-block;vertical-align:middle;margin-left:6px;background:#16181B;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:4px 9px;border-radius:50px;}
+.arf-opt.is-soldout{opacity:.45;cursor:not-allowed;background:#F6F6F4;}
+.arf-opt.is-soldout small{display:block;font-size:11px;font-weight:700;color:#8A8F8C;margin-top:2px;}
+.arf-soldnote{font-size:13px;color:#6B6B6B;margin:-4px 0 14px;}
 .arf-flavor b{display:block;font-size:18px;font-weight:900;margin:16px 20px 4px;}
 .arf-flavor p{font-size:14px;color:#555;margin:0 20px 10px;line-height:1.5;}
 .arf-flavor span{display:block;font-size:13.5px;font-weight:800;color:var(--green);margin:0 20px 20px;}
@@ -248,6 +254,9 @@
   var IMG={blue:{{ img_blue | json }},mango:{{ img_mango | json }},water:{{ img_water | json }}};
   var NAME={blue:"Blue Raspberry",mango:"Mango Mimosa",water:"Watermelon"};
   var DOT={blue:"#3B6FF0",mango:"#F5A623",water:"#E84C6B"};
+  // Flavors that are out of stock right now: their mixes show as sold out and can't be picked
+  var OUT={blue:{{ p_blue.available | default: false | json }}===false,mango:{{ p_mango.available | default: false | json }}===false,water:{{ p_water.available | default: false | json }}===false};
+  function mixOut(m){return m.f.some(function(k){return OUT[k];});}
   var MIXES=[
     {id:"All Blue Raspberry",label:"All Blue Raspberry",f:["blue"]},
     {id:"All Mango Mimosa",label:"All Mango Mimosa",f:["mango"]},
@@ -263,6 +272,10 @@
   {% endfor %}};
   if(!VMAP["12 Cans|All Blue Raspberry"]&&VMAP["12 Cans|All Blue Razzberry"]){MIXES[0].id="All Blue Razzberry";}
   var state={size:"24 Cans",mix:"Blue + Mango"};
+  if(mixOut(MIXES.filter(function(x){return x.id===state.mix;})[0])){
+    var firstOk=MIXES.filter(function(x){return !mixOut(x)&&x.f.length>1;})[0]||MIXES.filter(function(x){return !mixOut(x);})[0];
+    if(firstOk) state.mix=firstOk.id;
+  }
 
   // ── Gallery: route each mix to its photo, preloaded for instant switching ──
   var GIMGS=[{% for image in product.images %}{{ image | image_url: width: 1000 | json }}{% unless forloop.last %},{% endunless %}{% endfor %}];
@@ -328,10 +341,12 @@
   MIXES.forEach(function(m){
     var dots=m.f.map(function(k){return '<i style="background:'+DOT[k]+'"></i>';}).join("");
     var b=document.createElement("button");b.type="button";
-    b.className="arf-opt arf-mix"+(m.id===state.mix?" is-on":"");
+    var out=mixOut(m);
+    b.className="arf-opt arf-mix"+(m.id===state.mix?" is-on":"")+(out?" is-soldout":"");
     b.setAttribute("data-mix",m.id);
-    b.innerHTML='<span class="arf-mixdot">'+dots+'</span>'+m.label;
-    b.onclick=function(){state.mix=m.id;Array.prototype.forEach.call(mx.children,function(o){o.classList.toggle("is-on",o.getAttribute("data-mix")===m.id);});routeImage();render();};
+    b.innerHTML='<span class="arf-mixdot">'+dots+'</span>'+m.label+(out?'<small>Sold out for now</small>':'');
+    if(out){b.disabled=true;b.setAttribute("aria-disabled","true");}
+    b.onclick=function(){if(out)return;state.mix=m.id;Array.prototype.forEach.call(mx.children,function(o){o.classList.toggle("is-on",o.getAttribute("data-mix")===m.id);});routeImage();render();};
     mx.appendChild(b);
   });
   Array.prototype.forEach.call(document.querySelectorAll("#arf-sizes .arf-opt"),function(o){
@@ -359,6 +374,8 @@
     atc.addEventListener("click",function(){
       var v=variant(); var err=document.getElementById("arf-err"); err.textContent="";
       if(!v){err.textContent="That combination isn't available.";return;}
+      var cur=MIXES.filter(function(x){return x.id===state.mix;})[0];
+      if(cur&&mixOut(cur)){err.textContent="That mix includes a flavor that's sold out right now. Please pick another mix.";return;}
       var freqEl=document.getElementById("arf-freq");
       var planId=freqEl?(freqEl.value||freqEl.getAttribute("value")):null;
       atc.disabled=true;atc.textContent="Adding…";
