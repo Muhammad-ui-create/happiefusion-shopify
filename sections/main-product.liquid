@@ -183,7 +183,18 @@
         {%- capture flavor_jump_items -%}
           {%- for h in jump_handles -%}
             {%- assign p = all_products[h] -%}
-            {%- if p != empty and p.handle != product.handle and p.available -%}
+            {%- if p != empty and p.handle != product.handle and p.available == false and p.title contains 'Mango' -%}
+              {%- comment -%} Sold-out flavor stays in the row with a "Sold out" label so shoppers know why it's missing {%- endcomment -%}
+              <span class="pdp-flavor-chip pdp-flavor-chip--out" style="--chip: #F5A623;" aria-label="Mango Mimosa, sold out for now">
+                {%- if p.featured_image -%}
+                  <img src="{{ p.featured_image | image_url: width: 120 }}" alt="" width="46" height="46" loading="lazy" />
+                {%- endif -%}
+                <span class="pdp-flavor-chip-text">
+                  <span class="pdp-flavor-chip-name">Mango Mimosa</span>
+                  <span class="pdp-flavor-chip-price">Sold out for now</span>
+                </span>
+              </span>
+            {%- elsif p != empty and p.handle != product.handle and p.available -%}
               {%- assign chip_label = p.title | split: ' — ' | first -%}
               {%- assign chip_color = '#6260AE' -%}
               {%- for entry in flavor_colors -%}
@@ -337,7 +348,12 @@
           <button type="button" class="btn-atc btn-atc-soldout" disabled>
             <span>SOLD OUT, BACK SOON</span>
           </button>
-          <p class="lp-atc-note" style="text-align:center;">Want it back first? The 6-packs and the <a href="/products/build-your-own-fungi-fusion-18-pack" style="font-weight:700;text-decoration:underline;">Build Your Own 18-Pack</a> are in stock now.</p>
+          {%- assign so_flavor = product.title | split: ' Functional' | first -%}
+          {%- assign so_blue = all_products['blue-razzberry-fungi-powered-seltzer'] -%}
+          {%- assign so_water = all_products['watermelon-fungi-powered-seltzer'] -%}
+          <p class="lp-atc-note pdp-soldout-note" style="text-align:center;"><strong>{{ so_flavor }} is sold out for now.</strong> We'll have it back soon.
+            {%- if so_blue.available and so_blue.handle != product.handle and so_water.available and so_water.handle != product.handle %} In the meantime, <a href="{{ so_blue.url }}" style="font-weight:700;text-decoration:underline;">Blue Raspberry</a> and <a href="{{ so_water.url }}" style="font-weight:700;text-decoration:underline;">Watermelon</a> are in stock, and any 3 six-packs get the 3rd half off.
+            {%- else %} The <a href="/products/build-your-own-fungi-fusion-18-pack" style="font-weight:700;text-decoration:underline;">Build Your Own pack</a> has the flavors that are in stock now.{%- endif -%}</p>
         {%- endif -%}
 
         {% comment %} Accepted payment methods, same row as the cart drawer {% endcomment %}
