@@ -635,6 +635,40 @@
     </div>
   </section>
 
+  {%- comment -%} Judge.me review widget (needs the Judge.me app embed). Drinks only, merch has no reviews. {%- endcomment -%}
+  {%- if product.title contains 'Fungi' or product.title contains 'Mushroom' -%}
+  <section class="pdp-jdgm" aria-label="Customer reviews">
+    <div
+      id="judgeme_product_reviews"
+      class="jdgm-widget jdgm-review-widget"
+      data-product-title="{{ product.title | escape }}"
+      data-id="{{ product.id }}"
+      data-product-id="{{ product.id }}"
+      data-widget="review"
+      data-auto-install="false"
+      data-shop-reviews-count="{{ shop.metafields.judgeme.shop_reviews_count | default: 0 | escape }}"
+      data-shop-reviews="false"
+      data-entry-point="review_widget.js"
+      data-entry-key="review-widget/main.js"
+    >
+      {%- if product.metafields.judgeme.widget.size > 20 -%}
+        <div class="jdgm-legacy-widget-content" style="display: none;">{{ product.metafields.judgeme.widget }}</div>
+      {%- endif -%}
+    </div>
+    {%- unless product.handle contains 'variety' %}
+    <p class="pdp-reviews-sub pdp-jdgm-note">Includes reviews first posted on other stores, where some reviewers may have received free samples.</p>
+    {%- endunless %}
+    {%- if product.metafields.judgeme.review_widget_data -%}
+      <script>
+        window.jdgm = window.jdgm || {};
+        jdgm.data = jdgm.data || {};
+        jdgm.data.reviewWidget = jdgm.data.reviewWidget || {};
+        jdgm.data.reviewWidget[{{ product.id }}] = {{ product.metafields.judgeme.review_widget_data }};
+      </script>
+    {%- endif -%}
+  </section>
+  {%- endif %}
+
   <!-- ── TRUST FAQ, first-visitor friction killers ── -->
   <section class="pdp-faq" aria-labelledby="pdp-faq-title">
     <div class="pdp-faq-inner">
