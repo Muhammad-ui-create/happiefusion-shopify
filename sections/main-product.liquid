@@ -637,11 +637,7 @@
 
   {%- comment -%} Judge.me review widget (needs the Judge.me app embed). Drinks only, merch has no reviews. {%- endcomment -%}
   {%- if product.title contains 'Fungi' or product.title contains 'Mushroom' -%}
-  <section class="pdp-jdgm" aria-labelledby="pdp-jdgm-title">
-    <div class="pdp-jdgm-head">
-      <h2 class="pdp-reviews-title" id="pdp-jdgm-title">Customer reviews</h2>
-      <p class="pdp-reviews-sub">Includes reviews first posted on other stores, where some reviewers may have received free samples.</p>
-    </div>
+  <section class="pdp-jdgm" aria-label="Customer reviews">
     <div
       id="judgeme_product_reviews"
       class="jdgm-widget jdgm-review-widget"
@@ -659,6 +655,9 @@
         <div class="jdgm-legacy-widget-content" style="display: none;">{{ product.metafields.judgeme.widget }}</div>
       {%- endif -%}
     </div>
+    {%- unless product.handle contains 'variety' %}
+    <p class="pdp-reviews-sub pdp-jdgm-note">Includes reviews first posted on other stores, where some reviewers may have received free samples.</p>
+    {%- endunless %}
     {%- if product.metafields.judgeme.review_widget_data -%}
       <script>
         window.jdgm = window.jdgm || {};
