@@ -2211,6 +2211,13 @@ input, select { font-family: var(--font); }
   }
 }
 
+/* ── Judge.me review widget on product pages ── */
+.pdp-jdgm { max-width: 1100px; margin: 56px auto 0; padding: 0 20px; }
+.pdp-jdgm-head { text-align: center; margin-bottom: 20px; }
+@media (max-width: 640px) {
+  .pdp-jdgm { margin-top: 40px; }
+}
+
 /* ── Subscription consent disclosure (#shopify-buyer-consent) ──
    Hidden for One Time Purchase; shown when a selling plan is selected
    (required consent). Toggled via body.subscription-selected in main-product. */
