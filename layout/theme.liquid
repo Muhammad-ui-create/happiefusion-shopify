@@ -5,6 +5,47 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="facebook-domain-verification" content="c9clwrx71u4rvmie3ug7zp9dcsrphr" />
 
+  {%- comment -%} ── SEO: per-page search titles and descriptions. A title or description typed into Shopify's own SEO fields always wins. ── {%- endcomment -%}
+  {%- assign seo_page_title = '' -%}
+  {%- assign seo_page_desc = '' -%}
+  {%- if template.name == 'page' -%}
+    {%- case page.handle -%}
+      {%- when 'about' -%}
+        {%- assign seo_page_title = "About Happie Fusion: Our Story and Commitments" -%}
+        {%- assign seo_page_desc = "How Happie Fungi Fusion started in Northern California, why we use fruiting body mushroom extracts, and what we promise about every sparkling can." -%}
+      {%- when 'mushrooms' -%}
+        {%- assign seo_page_title = "Lion’s Mane, Cordyceps & Reishi: Meet the Mushrooms" -%}
+        {%- assign seo_page_desc = "Meet the three mushrooms in every can of Fungi Fusion: what Lion’s Mane, Cordyceps and Reishi look like, where they grow and how people have used them." -%}
+      {%- when 'the-science' -%}
+        {%- assign seo_page_title = "What’s in Fungi Fusion: Mushroom Extracts & Lab Tests" -%}
+        {%- assign seo_page_desc = "See what goes into Fungi Fusion: fruiting body extracts of Lion’s Mane, Cordyceps and Reishi, how they differ from mycelium, and lab reports to download." -%}
+      {%- when 'reviews' -%}
+        {%- assign seo_page_title = "Happie Fungi Fusion Reviews from Real Customers" -%}
+        {%- assign seo_page_desc = "Read what customers say about the taste of Happie Fungi Fusion, the caffeine-free sparkling mushroom drink in Blue Raspberry, Mango Mimosa and Watermelon." -%}
+      {%- when 'wholesale' -%}
+        {%- assign seo_page_title = "Wholesale Mushroom Drinks for Retailers" -%}
+        {%- assign seo_page_desc = "Stock Happie Fungi Fusion in your store. Shelf-stable, caffeine-free sparkling mushroom drinks in retail-ready 6-packs and 24-can master cases." -%}
+      {%- when 'affiliate-program' -%}
+        {%- assign seo_page_title = "Affiliate Program: Earn 10% on Every Sale" -%}
+        {%- assign seo_page_desc = "Join the Happie affiliate program and earn 10% on every Fungi Fusion sale, with a personal tracking link, a creative kit and monthly PayPal payouts." -%}
+      {%- when 'deals' -%}
+        {%- assign seo_page_title = "Fungi Fusion Deals: 6-Packs and Bundles" -%}
+        {%- assign seo_page_desc = "See current deals on Happie Fungi Fusion, the caffeine-free sparkling mushroom drink. Save on 6-packs and bundles, with free US shipping on every order." -%}
+      {%- when 'contact' -%}
+        {%- assign seo_page_desc = "Questions about an order or Fungi Fusion? Contact the Happie team by email or with our form. We reply within 1 business day." -%}
+      {%- when 'shipping-policy' -%}
+        {%- assign seo_page_desc = "Every Happie Fusion order ships free to all 50 US states with no minimum. See processing times, delivery estimates, tracking and express shipping." -%}
+      {%- when 'refund-returns' -%}
+        {%- assign seo_page_desc = "Not happy with your Happie Fusion order? Contact us within 30 days of delivery for a full refund. See how to request one and how long it takes." -%}
+      {%- when 'terms-of-service' -%}
+        {%- assign seo_page_desc = "The terms that apply when you use happiefusion.com or order from Happie Fusion, including purchases, subscriptions and shipping." -%}
+    {%- endcase -%}
+    {%- if page_title != page.title -%}{%- assign seo_page_title = '' -%}{%- endif -%}
+  {%- elsif template.name == 'blog' -%}
+    {%- if page_title == blog.title -%}{%- assign seo_page_title = 'The Happie Journal: Mushroom Drink Guides' -%}{%- endif -%}
+    {%- assign seo_page_desc = 'Plain-English guides to mushroom drinks: what is in them, how they taste, caffeine, mocktail recipes and how to read a label. From the Happie Fusion team.' -%}
+  {%- endif -%}
+
   {%- comment -%} ── SEO: TITLE TAGS ── {%- endcomment -%}
   {%- if template.name == 'index' -%}
     <title>Happie Fungi Fusion | Sparkling Mushroom Drink, Caffeine-Free</title>
@@ -15,6 +56,8 @@
     <title>{% if collection.handle == 'all' %}Shop Mushroom Drinks: All Flavors &amp; Packs{% else %}{{ collection.title }} | Mushroom Drinks{% endif %} – Happie Fusion</title>
   {%- elsif page.handle == 'faq' -%}
     <title>Mushroom Drink FAQ: Caffeine, Ingredients &amp; More | Happie Fusion</title>
+  {%- elsif seo_page_title != blank -%}
+    <title>{{ seo_page_title | escape }}{% unless seo_page_title contains 'Happie' or seo_page_title.size > 44 %} | Happie Fusion{% endunless %}</title>
   {%- else -%}
     {%- comment -%} Brand suffix only when the whole title stays under ~60 chars, so Google doesn't cut it off. {%- endcomment -%}
     <title>{{ page_title }}{% unless page_title contains shop.name or page_title.size > 44 %} – {{ shop.name }}{% endunless %}</title>
@@ -43,7 +86,7 @@
   {%- elsif page.handle == 'faq' -%}
     <meta name="description" content="Common questions about Happie Fungi Fusion, answered — caffeine-free, alcohol-free, the mushrooms inside, calories, taste, and how it compares to other functional drinks.">
   {%- else -%}
-    <meta name="description" content="{{ page_description | default: "Happie Fungi Fusion: a sparkling, caffeine-free and alcohol-free mushroom drink with Lion’s Mane, Cordyceps and Reishi in every can." | escape }}">
+    <meta name="description" content="{{ page_description | default: seo_page_desc | default: "Happie Fungi Fusion: a sparkling, caffeine-free and alcohol-free mushroom drink with Lion’s Mane, Cordyceps and Reishi in every can." | escape }}">
   {%- endif -%}
 
   {%- comment -%} ── FAVICON ── {%- endcomment -%}
@@ -62,11 +105,14 @@
   {%- assign _ts = template.suffix | default: '' -%}
   {%- if _ts contains 'lp-' or _ts == 'three-mushrooms' or _ts == 'caffeine-free' -%}
     <meta name="robots" content="noindex, nofollow">
+  {%- elsif template.name == 'blog' and current_tags -%}
+    {%- comment -%} Blog tag pages repeat the main blog list: keep them out of search but let Google follow the links. {%- endcomment -%}
+    <meta name="robots" content="noindex, follow">
   {%- else -%}
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="bingbot" content="index, follow">
   {%- endif -%}
-  <meta name="bingbot" content="index, follow">
   <meta name="theme-color" content="#2D6A4F">
   <meta name="author" content="Happie Fusion">
   <meta name="publisher" content="Happie Fusion">
@@ -150,7 +196,7 @@
   {%- else -%}
     <meta property="og:type" content="website">
     <meta property="og:title" content="{{ page_title }}{% unless page_title contains shop.name %} – {{ shop.name }}{% endunless %}">
-    <meta property="og:description" content="{{ page_description | default: "Happie Fungi Fusion: a sparkling, caffeine-free and alcohol-free mushroom drink with Lion’s Mane, Cordyceps and Reishi in every can." | escape }}">
+    <meta property="og:description" content="{{ page_description | default: seo_page_desc | default: "Happie Fungi Fusion: a sparkling, caffeine-free and alcohol-free mushroom drink with Lion’s Mane, Cordyceps and Reishi in every can." | escape }}">
     <meta property="og:image" content="{{ og_share_image }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="1200">
@@ -167,7 +213,7 @@
     {%- endif -%}
   {%- else -%}
     <meta name="twitter:title" content="{{ page_title }}{% unless page_title contains shop.name %} – {{ shop.name }}{% endunless %}">
-    <meta name="twitter:description" content="{{ page_description | default: 'A sparkling, caffeine-free and alcohol-free mushroom drink with Lion’s Mane, Cordyceps and Reishi in every can.' | escape }}">
+    <meta name="twitter:description" content="{{ page_description | default: seo_page_desc | default: 'A sparkling, caffeine-free and alcohol-free mushroom drink with Lion’s Mane, Cordyceps and Reishi in every can.' | escape }}">
     <meta name="twitter:image" content="{{ og_share_image }}">
   {%- endif -%}
 
