@@ -254,6 +254,8 @@
 .art-body h2 { font-size: clamp(24px,3.4vw,32px); font-weight: 900; line-height: 1.2; margin-top: 44px; letter-spacing: -0.01em; color: #16181B; }
 .art-body h3 { font-size: 22px; font-weight: 800; margin-top: 34px; color: #16181B; }
 .art-body p { margin: 0; }
+/* ".art-body p" outranks the ".art-body > * + *" gap above, so paragraphs need it restored (not after headings) */
+.art-body > :not(h2):not(h3):not(h4) + p { margin-top: 22px; }
 .art-body a { color: var(--green-dark, #2D6A4F); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .art-body ul, .art-body ol { padding-left: 24px; }
 .art-body li { margin-bottom: 8px; }
