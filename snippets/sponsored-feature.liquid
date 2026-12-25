@@ -1,0 +1,16 @@
+{%- comment -%}
+  Sponsored feature strip: Food & Beverage Magazine, December 2026.
+  Usage: {% render 'sponsored-feature', context: 'home' %} or context: 'pdp'.
+  Rule (Pete, Dec 2026): the article was paid for, so always call it a sponsored feature. No award wording, no badge, no link to the article.
+{%- endcomment -%}
+<div class="sponsored-feature sponsored-feature--{{ context | default: 'home' }}">
+  <p class="sponsored-feature__line">Sponsored feature in Food &amp; Beverage Magazine, December 2026</p>
+</div>
+<style>
+  .sponsored-feature{text-align:center;}
+  .sponsored-feature__line{margin:0;font-size:15px;font-weight:600;line-height:1.4;color:inherit;}
+  .sponsored-feature--home{padding:16px 20px;background:#fff;border-bottom:1px solid rgba(0,0,0,.06);}
+  .sponsored-feature--pdp{text-align:left;margin-top:16px;padding:12px 14px;border:1px solid rgba(0,0,0,.08);border-radius:14px;background:rgba(255,255,255,.7);}
+  .sponsored-feature--pdp .sponsored-feature__line{font-size:14px;}
+  @media (max-width:600px){.sponsored-feature--home{padding:14px 16px;} .sponsored-feature__line{font-size:14px;}}
+</style>
