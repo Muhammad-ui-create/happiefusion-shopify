@@ -74,21 +74,15 @@
     <!-- ======= RIGHT: Product Info ======= -->
     <div class="product-info">
 
-      {% comment %} Low-stock urgency, real count when inventory is truly under 20; otherwise a stable per-product daily figure {% endcomment %}
-      {%- assign _inv = product.selected_or_first_available_variant.inventory_quantity -%}
-      {%- if _inv and _inv > 0 and _inv <= 20 -%}
-        {%- assign _shown = _inv -%}
-      {%- else -%}
-        {%- assign _day = 'now' | date: '%j' | plus: 0 -%}
-        {%- assign _seed = product.id | modulo: 97 | plus: _day -%}
-        {%- assign _shown = _seed | modulo: 11 | plus: 8 -%}
-      {%- endif -%}
-      {%- if product.available -%}
+      {%- comment -%} Low-stock note: only ever the real Shopify count, and only when it is 20 or fewer. Never a made-up number. {%- endcomment -%}
+      {%- assign _variant = product.selected_or_first_available_variant -%}
+      {%- assign _inv = _variant.inventory_quantity -%}
+      {%- if _variant.available and _variant.inventory_management == 'shopify' and _variant.inventory_policy == 'deny' and _inv > 0 and _inv <= 20 -%}
         <div class="low-stock-badge low-stock-top" id="low-stock-badge">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
           </svg>
-          <span>Low stock, only <strong>{{ _shown }}</strong> packs left. Order soon</span>
+          <span>Low stock, only <strong>{{ _inv }}</strong> left. Order soon</span>
         </div>
       {%- endif -%}
 
@@ -183,7 +177,18 @@
         {%- capture flavor_jump_items -%}
           {%- for h in jump_handles -%}
             {%- assign p = all_products[h] -%}
-            {%- if p != empty and p.handle != product.handle and p.available -%}
+            {%- if p != empty and p.handle != product.handle and p.available == false and p.title contains 'Mango' -%}
+              {%- comment -%} Sold-out flavor stays in the row with a "Sold out" label so shoppers know why it's missing {%- endcomment -%}
+              <span class="pdp-flavor-chip pdp-flavor-chip--out" style="--chip: #F5A623;" aria-label="Mango Mimosa, sold out for now">
+                {%- if p.featured_image -%}
+                  <img src="{{ p.featured_image | image_url: width: 120 }}" alt="" width="46" height="46" loading="lazy" />
+                {%- endif -%}
+                <span class="pdp-flavor-chip-text">
+                  <span class="pdp-flavor-chip-name">Mango Mimosa</span>
+                  <span class="pdp-flavor-chip-price">Sold out</span>
+                </span>
+              </span>
+            {%- elsif p != empty and p.handle != product.handle and p.available -%}
               {%- assign chip_label = p.title | split: ' — ' | first -%}
               {%- assign chip_color = '#6260AE' -%}
               {%- for entry in flavor_colors -%}
@@ -337,7 +342,12 @@
           <button type="button" class="btn-atc btn-atc-soldout" disabled>
             <span>SOLD OUT, BACK SOON</span>
           </button>
-          <p class="lp-atc-note" style="text-align:center;">Want it back first? The 6-packs and the <a href="/products/build-your-own-fungi-fusion-18-pack" style="font-weight:700;text-decoration:underline;">Build Your Own 18-Pack</a> are in stock now.</p>
+          {%- assign so_flavor = product.title | split: ' Functional' | first -%}
+          {%- assign so_blue = all_products['blue-razzberry-fungi-powered-seltzer'] -%}
+          {%- assign so_water = all_products['watermelon-fungi-powered-seltzer'] -%}
+          <p class="lp-atc-note pdp-soldout-note" style="text-align:center;"><strong>{{ so_flavor }} is sold out for now.</strong> We'll have it back soon.
+            {%- if so_blue.available and so_blue.handle != product.handle and so_water.available and so_water.handle != product.handle %} In the meantime, <a href="{{ so_blue.url }}" style="font-weight:700;text-decoration:underline;">Blue Raspberry</a> and <a href="{{ so_water.url }}" style="font-weight:700;text-decoration:underline;">Watermelon</a> are in stock, and any 3 six-packs get the 3rd half off.
+            {%- else %} The <a href="/products/build-your-own-fungi-fusion-18-pack" style="font-weight:700;text-decoration:underline;">Build Your Own pack</a> has the flavors that are in stock now.{%- endif -%}</p>
         {%- endif -%}
 
         {% comment %} Accepted payment methods, same row as the cart drawer {% endcomment %}
@@ -621,6 +631,40 @@
       <a href="/pages/reviews">Read all reviews →</a>
     </div>
   </section>
+
+  {%- comment -%} Judge.me review widget (needs the Judge.me app embed). Drinks only, merch has no reviews. {%- endcomment -%}
+  {%- if product.title contains 'Fungi' or product.title contains 'Mushroom' -%}
+  <section class="pdp-jdgm" aria-label="Customer reviews">
+    <div
+      id="judgeme_product_reviews"
+      class="jdgm-widget jdgm-review-widget"
+      data-product-title="{{ product.title | escape }}"
+      data-id="{{ product.id }}"
+      data-product-id="{{ product.id }}"
+      data-widget="review"
+      data-auto-install="false"
+      data-shop-reviews-count="{{ shop.metafields.judgeme.shop_reviews_count | default: 0 | escape }}"
+      data-shop-reviews="false"
+      data-entry-point="review_widget.js"
+      data-entry-key="review-widget/main.js"
+    >
+      {%- if product.metafields.judgeme.widget.size > 20 -%}
+        <div class="jdgm-legacy-widget-content" style="display: none;">{{ product.metafields.judgeme.widget }}</div>
+      {%- endif -%}
+    </div>
+    {%- unless product.handle contains 'variety' %}
+    <p class="pdp-reviews-sub pdp-jdgm-note">Includes reviews first posted on other stores, where some reviewers may have received free samples.</p>
+    {%- endunless %}
+    {%- if product.metafields.judgeme.review_widget_data -%}
+      <script>
+        window.jdgm = window.jdgm || {};
+        jdgm.data = jdgm.data || {};
+        jdgm.data.reviewWidget = jdgm.data.reviewWidget || {};
+        jdgm.data.reviewWidget[{{ product.id }}] = {{ product.metafields.judgeme.review_widget_data }};
+      </script>
+    {%- endif -%}
+  </section>
+  {%- endif %}
 
   <!-- ── TRUST FAQ, first-visitor friction killers ── -->
   <section class="pdp-faq" aria-labelledby="pdp-faq-title">

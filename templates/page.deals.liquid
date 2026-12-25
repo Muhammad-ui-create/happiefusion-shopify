@@ -1,0 +1,755 @@
+{%- comment -%}
+  Holiday deals landing page (/pages/deals), the destination for the Fungi Fusion Meta ads.
+  Replaces the happiedrink.com Netlify lander, so the click lands on the store itself.
+  - ?ad=price|gift|toast|host (or utm_content) matches the hero photo and headline to the ad.
+  - Buy 2 Get 1 Half Off is Shopify's automatic discount on the three 6-packs (no code). It repeats,
+    so six 6-packs get two half off. Shopify rounds the half-off DOWN to the cent
+    ($23.99 -> $11.99 off; 3 six-packs = $59.98, 6 = $119.96, checked in a live cart).
+  - The countdown runs to dl_deadline and hides itself once it has passed.
+  Prices are read from the product objects, never hard-coded.
+{%- endcomment -%}
+
+{%- comment -%} Countdown target (ISO time with offset) and its label. {%- endcomment -%}
+{%- assign dl_deadline = '2026-12-25T00:00:00-06:00' -%}
+{%- assign dl_deadline_label = 'Christmas is in' -%}
+{%- comment -%} Optional: order-by line for Christmas delivery, e.g. 'December 18'. Leave blank to hide it. {%- endcomment -%}
+{%- assign dl_ship_by = '' -%}
+
+{%- assign p_blue  = all_products['blue-razzberry-fungi-powered-seltzer'] -%}
+{%- assign p_mango = all_products['mango-mimosa-fungi-powered-seltzer'] -%}
+{%- assign p_water = all_products['watermelon-fungi-powered-seltzer'] -%}
+{%- assign variety = all_products['happie-fungi-fusion-mushroom-drink-variety-pack'] -%}
+{%- assign refill  = all_products['fungi-fusion-auto-refill'] -%}
+{%- assign v12 = variety.variants.first -%}
+{%- assign rv = refill.variants.first -%}
+{%- assign vb = p_blue.variants.first -%}{%- assign vm = p_mango.variants.first -%}{%- assign vw = p_water.variants.first -%}
+
+{%- comment -%} Mango Mimosa sold out (Dec 21): bundles, flavor cards and copy switch to Blue Raspberry + Watermelon
+    while Mango is unavailable, and switch back by themselves when it's in stock again. {%- endcomment -%}
+{%- assign mango_out = true -%}{%- if p_mango.available -%}{%- assign mango_out = false -%}{%- endif -%}
+{%- assign six = vb.price -%}
+{%- assign half_off = six | times: 0.5 | floor -%}
+{%- assign was18 = six | times: 3 -%}{%- assign now18 = was18 | minus: half_off -%}
+{%- assign was36 = six | times: 6 -%}{%- assign off36 = half_off | times: 2 -%}{%- assign now36 = was36 | minus: off36 -%}
+{%- assign save18 = was18 | minus: now18 -%}{%- assign save36 = was36 | minus: now36 -%}
+{%- assign pct18 = save18 | times: 100 | divided_by: was18 -%}
+{%- assign can6  = six | divided_by: 6.0 | round -%}
+{%- assign can18 = now18 | divided_by: 18.0 | round -%}
+{%- assign can36 = now36 | divided_by: 36.0 | round -%}
+{%- assign can12 = v12.price | divided_by: 12.0 | round -%}
+{%- assign two_six = six | times: 2 -%}{%- assign save12 = two_six | minus: v12.price -%}
+{%- assign can_refill = rv.price | divided_by: 12.0 | round -%}
+{%- if rv.compare_at_price > rv.price -%}
+  {%- assign refill_save = rv.compare_at_price | minus: rv.price -%}
+  {%- assign refill_pct = refill_save | times: 100 | divided_by: rv.compare_at_price | round -%}
+{%- endif -%}
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet"></noscript>
+
+{%- comment -%} Snowfall over the whole page (decorative, pointer-events off, paused for reduced motion) {%- endcomment -%}
+<div class="dl-snow" aria-hidden="true">{% for i in (1..36) %}<i></i>{% endfor %}</div>
+
+{%- comment -%} Promo bar with string lights + countdown {%- endcomment -%}
+<div class="dl-promo" id="dl-promo">
+  <div class="dl-lights" aria-hidden="true">{% for i in (1..28) %}<span></span>{% endfor %}</div>
+  <p class="dl-promo-text">
+    <strong>Holiday deal: Buy 2, Get 1 Half Off</strong>
+    <span class="dl-promo-sep" aria-hidden="true">&#10052;</span>
+    <span class="dl-promo-timer" data-countdown-inline hidden>{{ dl_deadline_label }} <b data-cd-text>--</b></span>
+    <span class="dl-promo-sep" aria-hidden="true">&#10052;</span>
+    <span>Free shipping</span>
+  </p>
+</div>
+
+<div class="dl" id="dl">
+
+  {%- comment -%} 1. HERO. The inline script below swaps image, headline and kicker from ?ad= before first paint. {%- endcomment -%}
+  <section class="dl-hero" id="dl-hero">
+    <div class="dl-hero-media">
+      {%- comment -%} Only the photo for the clicked ad is requested: the script writes the <picture> during parsing, before anything else downloads. {%- endcomment -%}
+      <script>
+      (function () {
+        var U = {
+          {%- for n in (1..4) -%}{%- case n -%}{%- when 1 -%}{%- assign k = 'price' -%}{%- when 2 -%}{%- assign k = 'gift' -%}{%- when 3 -%}{%- assign k = 'toast' -%}{%- else -%}{%- assign k = 'host' -%}{%- endcase %}
+          {{ k }}: ["{{ 'deals-' | append: k | append: '-16x9-1280.webp' | asset_url }}", "{{ 'deals-' | append: k | append: '-16x9-1920.webp' | asset_url }}", "{{ 'deals-' | append: k | append: '-4x5-640.webp' | asset_url }}", "{{ 'deals-' | append: k | append: '-4x5-960.webp' | asset_url }}"]{% unless forloop.last %},{% endunless %}
+          {%- endfor %}
+        };
+        var ALT = { price: 'A box of Happie Fungi Fusion cans on a kitchen counter', gift: 'Cans of Happie Fungi Fusion in a white gift box with a red ribbon',
+                    toast: 'Two people toasting with cans of Happie Fungi Fusion at a holiday table', host: 'Cans of Happie Fungi Fusion on ice in a tub with holiday greenery' };
+        var q = new URLSearchParams(window.location.search);
+        var ad = (q.get('ad') || q.get('utm_content') || '').toLowerCase();
+        var k = U[ad] ? ad : 'host', u = U[k];
+        document.currentScript.insertAdjacentHTML('afterend',
+          '<picture id="dl-hero-pic"><source media="(max-width: 749px)" srcset="' + u[2] + ' 640w, ' + u[3] + ' 960w" sizes="100vw">' +
+          '<img src="' + u[1] + '" srcset="' + u[0] + ' 1280w, ' + u[1] + ' 1920w" sizes="100vw" alt="' + ALT[k] + '" width="1920" height="1072" fetchpriority="high" decoding="async"></picture>');
+      })();
+      </script>
+      <noscript><picture id="dl-hero-pic"><source media="(max-width: 749px)" srcset="{{ 'deals-host-4x5-640.webp' | asset_url }} 640w, {{ 'deals-host-4x5-960.webp' | asset_url }} 960w" sizes="100vw"><img src="{{ 'deals-host-16x9-1920.webp' | asset_url }}" alt="Cans of Happie Fungi Fusion on ice in a tub with holiday greenery" width="1920" height="1072"></picture></noscript>
+      <div class="dl-seal" aria-hidden="true">
+        <span class="dl-seal-top">3rd 6-pack</span>
+        <span class="dl-seal-big">50%</span>
+        <span class="dl-seal-bot">off</span>
+      </div>
+    </div>
+    <div class="dl-hero-copy">
+      <svg class="dl-holly" viewBox="0 0 120 60" aria-hidden="true"><path fill="#1E6B45" d="M58 30C46 16 30 12 10 16c6 4 6 9 2 13 7 0 10 4 9 10 6-4 11-4 15 1 1-6 6-9 12-8-2-5 2-9 10-2z"/><path fill="#2A8558" d="M62 30c12-14 28-18 48-14-6 4-6 9-2 13-7 0-10 4-9 10-6-4-11-4-15 1-1-6-6-9-12-8 2-5-2-9-10-2z"/><circle cx="54" cy="34" r="7" fill="#C42B2B"/><circle cx="66" cy="34" r="7" fill="#D63A3A"/><circle cx="60" cy="26" r="7" fill="#B02222"/><circle cx="58" cy="24" r="2" fill="#fff" opacity=".6"/></svg>
+      <p class="dl-kicker" id="dl-kicker">Holiday deal &middot; no code needed</p>
+      <h1 class="dl-h1" id="dl-h1">Buy 2, get 1 <em>half off.</em></h1>
+      <p class="dl-sub" id="dl-sub">{% if mango_out %}Mix any three 6-packs of Blue Raspberry and Watermelon. The third one is 50% off at checkout. (Mango Mimosa is sold out for now.){% else %}Mix any three 6-packs of Blue Raspberry, Mango Mimosa and Watermelon. The third one is 50% off at checkout.{% endif %}</p>
+
+      <div class="dl-cd" data-countdown hidden>
+        <p class="dl-cd-label">{{ dl_deadline_label }}</p>
+        <div class="dl-cd-units">
+          <span><b data-cd="d">00</b><small>days</small></span>
+          <span><b data-cd="h">00</b><small>hrs</small></span>
+          <span><b data-cd="m">00</b><small>min</small></span>
+          <span><b data-cd="s">00</b><small>sec</small></span>
+        </div>
+      </div>
+
+      <div class="dl-hero-ctas">
+        <a href="#dl-bundles" class="dl-btn dl-btn-hero">Shop the deals</a>
+        <span class="dl-hero-save">Save up to {{ save36 | money_without_trailing_zeros }}</span>
+      </div>
+      <ul class="dl-ticks">
+        <li>Free shipping on every order</li>
+        <li>Lion's mane, cordyceps and reishi in every can</li>
+        <li>Alcohol-free and caffeine-free</li>
+      </ul>
+    </div>
+  </section>
+
+  <script>
+  (function () {
+    var HERO = {
+      price: { k: 'All 3 flavors &middot; ships free', h: '$3.50 a can. <em>Or less.</em>', s: 'The Variety 12-pack is {{ v12.price | money }}. Grab three 6-packs instead and the third is half off, so it drops to {{ can18 | money }} a can.', pick: '12' },
+      gift: { k: 'Holiday gift &middot; ships free', h: 'The gift they’ll actually <em>crack open.</em>', s: 'All 3 flavors in one box, sparkling, alcohol-free and caffeine-free. Gifting more than one? Buy 2 six-packs and the third is half off.', pick: '12' },
+      toast: { k: 'Alcohol-free &middot; ships free', h: 'Swap the wine. <em>Keep the toast.</em>', s: 'Everyone at the table gets something to raise. Mix any three 6-packs and the third is half off.', pick: '18' },
+      host: { k: 'Hosting? &middot; ships free', h: 'Drinks: <em>done.</em>', s: '36 cans for the whole party. Buy 2 Get 1 Half Off applies twice, so you save {{ save36 | money }} and pay {{ can36 | money }} a can.', pick: '36' }
+    };
+    var q = new URLSearchParams(window.location.search);
+    var ad = (q.get('ad') || q.get('utm_content') || '').toLowerCase();
+    window.dlAd = HERO[ad] ? ad : 'b2g1';
+    window.dlPick = HERO[ad] ? HERO[ad].pick : '18';
+    if (!HERO[ad]) return;
+    var c = HERO[ad];
+    document.getElementById('dl-kicker').innerHTML = c.k;
+    document.getElementById('dl-h1').innerHTML = c.h;
+    document.getElementById('dl-sub').textContent = c.s;
+  })();
+  </script>
+
+  {%- comment -%} 2. HOLIDAY BUNDLES: product cards {%- endcomment -%}
+  <section class="dl-section dl-bundles" id="dl-bundles">
+    <div class="dl-inner">
+      <p class="dl-eyebrow">&#10022; Holiday bundles &#10022;</p>
+      <h2 class="dl-h2">Stock up and save</h2>
+      <p class="dl-lede">Buy 2, get 1 half off. It comes off automatically at checkout, no code needed.</p>
+
+      <div class="dl-grid dl-grid-3">
+        <article class="dl-card" data-card="18">
+          <span class="dl-badge">Save {{ save18 | money }}</span>
+          <span class="dl-ribbon">Most popular</span>
+          <div class="dl-card-img"><img src="{{ 'deals-card-price-700.webp' | asset_url }}" srcset="{{ 'deals-card-price-400.webp' | asset_url }} 400w, {{ 'deals-card-price-700.webp' | asset_url }} 700w" sizes="(min-width: 750px) 340px, 92vw" alt="A box of Happie Fungi Fusion cans" width="700" height="700" loading="lazy" decoding="async"></div>
+          <div class="dl-card-body">
+            <h3>Holiday 18-Pack</h3>
+            {%- if mango_out -%}
+            <p class="dl-card-sub">Three 6-packs &middot; 12 Blue Raspberry, 6 Watermelon</p>
+            {%- else -%}
+            <p class="dl-card-sub">Three 6-packs &middot; 6 of each flavor</p>
+            {%- endif -%}
+            <p class="dl-price"><span class="dl-now">{{ now18 | money }}</span> <s>{{ was18 | money }}</s></p>
+            <p class="dl-percan">{{ can18 | money }} a can &middot; 3rd 6-pack 50% off</p>
+            {%- if mango_out -%}
+            <button type="button" class="dl-btn dl-add" data-items='[{"id":{{ vb.id }},"quantity":2},{"id":{{ vw.id }},"quantity":1}]' data-value="{{ now18 }}" data-cans="18">Add to cart</button>
+            {%- else -%}
+            <button type="button" class="dl-btn dl-add" data-items='[{"id":{{ vb.id }},"quantity":1},{"id":{{ vm.id }},"quantity":1},{"id":{{ vw.id }},"quantity":1}]' data-value="{{ now18 }}" data-cans="18">Add to cart</button>
+            {%- endif -%}
+          </div>
+        </article>
+
+        <article class="dl-card" data-card="36">
+          <span class="dl-badge">Save {{ save36 | money }}</span>
+          <span class="dl-ribbon dl-ribbon-green">Best value</span>
+          <div class="dl-card-img"><img src="{{ 'deals-card-host-700.webp' | asset_url }}" srcset="{{ 'deals-card-host-400.webp' | asset_url }} 400w, {{ 'deals-card-host-700.webp' | asset_url }} 700w" sizes="(min-width: 750px) 340px, 92vw" alt="Happie Fungi Fusion cans on ice in a tub" width="700" height="700" loading="lazy" decoding="async"></div>
+          <div class="dl-card-body">
+            <h3>Party 36-Pack</h3>
+            {%- if mango_out -%}
+            <p class="dl-card-sub">Six 6-packs &middot; 18 Blue Raspberry, 18 Watermelon</p>
+            {%- else -%}
+            <p class="dl-card-sub">Six 6-packs &middot; 12 of each flavor</p>
+            {%- endif -%}
+            <p class="dl-price"><span class="dl-now">{{ now36 | money }}</span> <s>{{ was36 | money }}</s></p>
+            <p class="dl-percan">{{ can36 | money }} a can &middot; half off, twice</p>
+            {%- if mango_out -%}
+            <button type="button" class="dl-btn dl-add" data-items='[{"id":{{ vb.id }},"quantity":3},{"id":{{ vw.id }},"quantity":3}]' data-value="{{ now36 }}" data-cans="36">Add to cart</button>
+            {%- else -%}
+            <button type="button" class="dl-btn dl-add" data-items='[{"id":{{ vb.id }},"quantity":2},{"id":{{ vm.id }},"quantity":2},{"id":{{ vw.id }},"quantity":2}]' data-value="{{ now36 }}" data-cans="36">Add to cart</button>
+            {%- endif -%}
+          </div>
+        </article>
+
+        <article class="dl-card" data-card="12">
+          {%- if save12 > 0 -%}<span class="dl-badge">Save {{ save12 | money }}</span>{%- endif -%}
+          <span class="dl-ribbon dl-ribbon-gold">Perfect gift</span>
+          <div class="dl-card-img"><img src="{{ 'deals-card-gift-700.webp' | asset_url }}" srcset="{{ 'deals-card-gift-400.webp' | asset_url }} 400w, {{ 'deals-card-gift-700.webp' | asset_url }} 700w" sizes="(min-width: 750px) 340px, 92vw" alt="Happie Fungi Fusion cans in a white gift box with a red ribbon" width="700" height="700" loading="lazy" decoding="async"></div>
+          <div class="dl-card-body">
+            <h3>Variety 12-Pack</h3>
+            <p class="dl-card-sub">4 of each flavor in one box</p>
+            <p class="dl-price"><span class="dl-now">{{ v12.price | money }}</span>{% if save12 > 0 %} <s>{{ two_six | money }}</s>{% endif %}</p>
+            <p class="dl-percan">{{ can12 | money }} a can</p>
+            {%- if variety.available -%}
+            <button type="button" class="dl-btn dl-add" data-items='[{"id":{{ v12.id }},"quantity":1}]' data-value="{{ v12.price }}" data-cans="12">Add to cart</button>
+            {%- else -%}
+            <button type="button" class="dl-btn" disabled>Sold out</button>
+            {%- endif -%}
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  {%- comment -%} 3. COUNTDOWN BAND {%- endcomment -%}
+  <section class="dl-band" data-countdown hidden>
+    <div class="dl-band-inner">
+      <p class="dl-band-title">&#127876; {{ dl_deadline_label }}</p>
+      <div class="dl-cd-units dl-cd-light">
+        <span><b data-cd="d">00</b><small>days</small></span>
+        <span><b data-cd="h">00</b><small>hrs</small></span>
+        <span><b data-cd="m">00</b><small>min</small></span>
+        <span><b data-cd="s">00</b><small>sec</small></span>
+      </div>
+      <p class="dl-band-note">{% if dl_ship_by != blank %}Order by <strong>{{ dl_ship_by }}</strong> for delivery before Christmas.{% else %}Get your order in early so it's there for the holidays.{% endif %}</p>
+    </div>
+  </section>
+
+  {%- comment -%} 4. SHOP BY FLAVOR: product cards with steppers + B2G1 progress {%- endcomment -%}
+  <section class="dl-section dl-section-alt" id="dl-flavors">
+    <div class="dl-inner">
+      <p class="dl-eyebrow">&#10022; Build your own mix &#10022;</p>
+      <h2 class="dl-h2">Pick your flavors</h2>
+      <p class="dl-lede">Every third 6-pack is half off. Mix and match however you like.</p>
+      {%- if mango_out -%}<p class="dl-soldnote">Mango Mimosa is sold out for now. Blue Raspberry and Watermelon are in stock and ship free.</p>{%- endif -%}
+
+      <div class="dl-progress" aria-live="polite">
+        <div class="dl-progress-bar"><span id="dl-progress-fill"></span>
+          <i class="dl-tick" style="left:33.33%"></i><i class="dl-tick" style="left:66.66%"></i>
+        </div>
+        <p id="dl-progress-text">Add 3 six-packs to unlock 50% off the third.</p>
+      </div>
+
+      <div class="dl-grid dl-grid-3">
+        {%- assign flav = 'blue|mango|water' | split: '|' -%}
+        {%- for key in flav -%}
+          {%- case key -%}
+            {%- when 'blue' -%}{%- assign fp = p_blue -%}{%- assign fname = 'Blue Raspberry' -%}{%- assign fnote = 'Tart and bright' -%}{%- assign fcls = 'blue' -%}
+            {%- when 'mango' -%}{%- assign fp = p_mango -%}{%- assign fname = 'Mango Mimosa' -%}{%- assign fnote = 'Tropical and lightly sweet' -%}{%- assign fcls = 'mango' -%}
+            {%- else -%}{%- assign fp = p_water -%}{%- assign fname = 'Watermelon' -%}{%- assign fnote = 'Clean and juicy' -%}{%- assign fcls = 'water' -%}
+          {%- endcase -%}
+          <article class="dl-card dl-card-flavor dl-f-{{ fcls }}{% unless fp.available %} is-soldout{% endunless %}" data-variant="{{ fp.variants.first.id }}"{% unless fp.available %} data-soldout="1"{% endunless %}>
+            {%- if fp.available -%}
+            <span class="dl-badge dl-badge-soft">Buy 2, get 1 half off</span>
+            {%- else -%}
+            <span class="dl-badge dl-badge-out">Sold out for now</span>
+            {%- endif -%}
+            <div class="dl-card-img dl-card-img-product">
+              <img src="{{ fp.featured_image | image_url: width: 700 }}" alt="{{ fname }} Fungi Fusion 6-pack" width="700" height="700" loading="lazy" decoding="async">
+            </div>
+            <div class="dl-card-body">
+              <h3>{{ fname }}</h3>
+              <p class="dl-card-sub">6-pack &middot; {% if fp.available %}{{ fnote }}{% else %}back soon{% endif %}</p>
+              <p class="dl-price"><span class="dl-now">{{ fp.variants.first.price | money }}</span> <span class="dl-percan-inline">{{ can6 | money }} a can</span></p>
+              <div class="dl-stepper">
+                <button type="button" class="dl-step dl-minus" aria-label="Remove one {{ fname }} 6-pack">&minus;</button>
+                <span class="dl-qty" data-count>0</span>
+                <button type="button" class="dl-step dl-plus" aria-label="Add one {{ fname }} 6-pack">+</button>
+              </div>
+            </div>
+          </article>
+        {%- endfor -%}
+      </div>
+
+      <div class="dl-mix-bar">
+        <div class="dl-mix-total"><span id="dl-mix-count">0 six-packs</span><span class="dl-mix-price"><s id="dl-mix-was" hidden></s> <strong id="dl-mix-now">$0.00</strong></span></div>
+        <button type="button" class="dl-btn" id="dl-mix-add" disabled>Add your mix to cart</button>
+      </div>
+      <p class="dl-error" id="dl-error" role="alert" hidden></p>
+    </div>
+  </section>
+
+  {%- comment -%} 5. AUTO-REFILL {%- endcomment -%}
+  {%- if refill != blank and refill.available -%}
+  <section class="dl-section">
+    <div class="dl-inner">
+      <div class="dl-refill">
+        <div class="dl-refill-img">
+          {%- if refill.featured_image -%}<img src="{{ refill.featured_image | image_url: width: 600 }}" alt="Fungi Fusion Auto-Refill 12 cans" width="600" height="600" loading="lazy">{%- else -%}<img src="{{ 'deals-price-4x5.jpg' | asset_img_url: '600x' }}" alt="" loading="lazy">{%- endif -%}
+          {%- if refill_pct -%}<span class="dl-badge">{{ refill_pct }}% off</span>{%- endif -%}
+        </div>
+        <div class="dl-refill-copy">
+          <p class="dl-eyebrow dl-left">For the regulars</p>
+          <h2 class="dl-h2 dl-left">Auto-Refill: {{ rv.price | money }} <span>for 12 cans</span></h2>
+          <p>{% if rv.compare_at_price > rv.price %}<s>{{ rv.compare_at_price | money }}</s> &rarr; {% endif %}{{ can_refill | money }} a can, delivered on repeat. Pick your flavors and how often. Shipping is free.</p>
+          <a href="{{ refill.url }}" class="dl-btn dl-btn-green">Set up Auto-Refill</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  {%- endif -%}
+
+  {%- comment -%} 6. FACTS STRIP {%- endcomment -%}
+  <section class="dl-facts" aria-label="Product facts">
+    <ul>
+      <li>&#10052; Alcohol-free</li>
+      <li>&#10052; Caffeine-free</li>
+      <li>&#10052; Lion's mane, cordyceps, reishi</li>
+      <li>&#10052; Free shipping</li>
+    </ul>
+  </section>
+
+  {%- comment -%} 7. WHAT'S INSIDE {%- endcomment -%}
+  <section class="dl-section">
+    <div class="dl-inner">
+      <p class="dl-eyebrow">What's inside</p>
+      <h2 class="dl-h2">Three mushrooms in every can</h2>
+      <div class="dl-grid dl-grid-3 dl-shrooms">
+        <div class="dl-shroom">
+          <img src="{{ 'halloween-shroom-lionsmane.jpg' | asset_img_url: '700x' }}" alt="Lion's Mane mushroom" width="700" height="523" loading="lazy" decoding="async">
+          <h3>Lion's Mane</h3>
+          <p>Fruiting body extract. A shaggy white mushroom long used in cooking and tea.</p>
+        </div>
+        <div class="dl-shroom">
+          <img src="{{ 'halloween-shroom-cordyceps.jpg' | asset_img_url: '700x' }}" alt="Cordyceps mushrooms" width="700" height="523" loading="lazy" decoding="async">
+          <h3>Cordyceps</h3>
+          <p>Fruiting body extract. A slender orange mushroom with a long history of traditional use.</p>
+        </div>
+        <div class="dl-shroom">
+          <img src="{{ 'halloween-shroom-reishi.jpg' | asset_img_url: '700x' }}" alt="Reishi mushroom" width="700" height="523" loading="lazy" decoding="async">
+          <h3>Reishi</h3>
+          <p>Fruiting body extract. A glossy red-brown mushroom traditionally brewed as tea.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {%- comment -%} 8. REVIEWS: word for word from sections/page-reviews.liquid + sections/reviews-section.liquid (real Amazon + Judge.me reviews). Brez mentions left out on purpose. {%- endcomment -%}
+  <section class="dl-section dl-section-alt">
+    <div class="dl-inner">
+      <p class="dl-eyebrow">&#10022; Verified reviews &#10022;</p>
+      <h2 class="dl-h2">What buyers say</h2>
+      <p class="dl-lede">Real reviews from Amazon and happiefusion.com buyers.</p>
+      <div class="dl-reviews">
+        <figure class="dl-review">
+          <div class="dl-rev-top"><span class="dl-stars" aria-label="5 out of 5 stars">★★★★★</span><span class="dl-rev-flavor dl-rev-mango">Mango</span></div>
+          <p class="dl-rev-title">Great for holiday mocktails</p>
+          <blockquote>"I was a lil scared because it was made with mushrooms but it was really good, tastes like a carbonated mango drink. I've been trying to cut back on alcohol so this was great when I made mango mocktails."</blockquote>
+          <figcaption><span class="dl-rev-av" aria-hidden="true">SA</span><span><strong>Shanice Adina</strong><small>Verified Amazon Purchase</small></span></figcaption>
+        </figure>
+        <figure class="dl-review">
+          <div class="dl-rev-top"><span class="dl-stars" aria-label="5 out of 5 stars">★★★★★</span></div>
+          <p class="dl-rev-title">These guys are doing it right</p>
+          <blockquote>"Absolutely LOVE this product and the company. Customer service is top notch as well and I couldn't give them a bigger endorsement. Highly recommend giving them a try. Great products and carefully picked ingredients. These guys are doing it right, check them out!"</blockquote>
+          <figcaption><span class="dl-rev-av" aria-hidden="true">MD</span><span><strong>Mike D.</strong><small>Verified Buyer &middot; Erie, CO</small></span></figcaption>
+        </figure>
+        <figure class="dl-review">
+          <div class="dl-rev-top"><span class="dl-stars" aria-label="5 out of 5 stars">★★★★★</span><span class="dl-rev-flavor dl-rev-mango">Mango</span></div>
+          <p class="dl-rev-title">Love it, replaced morning coffee</p>
+          <blockquote>"My wife and I have replaced morning coffee with this drink and we are loving it. Big fan of mango and blueberry flavors."</blockquote>
+          <figcaption><span class="dl-rev-av" aria-hidden="true">NG</span><span><strong>Nicole G</strong><small>Verified Amazon Purchase</small></span></figcaption>
+        </figure>
+        <figure class="dl-review">
+          <div class="dl-rev-top"><span class="dl-stars" aria-label="5 out of 5 stars">★★★★★</span><span class="dl-rev-flavor dl-rev-blue">Blue Raspberry</span></div>
+          <p class="dl-rev-title">Delicious and fun!</p>
+          <blockquote>"I really enjoy this drink. This is truly a Blue Raspberry Delight!! Sooo good!!"</blockquote>
+          <figcaption><span class="dl-rev-av" aria-hidden="true">B</span><span><strong>Brenda</strong><small>Verified Amazon Purchase</small></span></figcaption>
+        </figure>
+        <figure class="dl-review">
+          <div class="dl-rev-top"><span class="dl-stars" aria-label="5 out of 5 stars">★★★★★</span><span class="dl-rev-flavor dl-rev-mango">Mango</span></div>
+          <p class="dl-rev-title">More than just a sparkling drink</p>
+          <blockquote>"Happie Fungi Fusion Mango is more than just a tasty sparkling drink, it's a smart pick when you want something flavorful and functional."</blockquote>
+          <figcaption><span class="dl-rev-av" aria-hidden="true">MG</span><span><strong>Maria Goncalves</strong><small>Verified Amazon Purchase</small></span></figcaption>
+        </figure>
+        <figure class="dl-review">
+          <div class="dl-rev-top"><span class="dl-stars" aria-label="5 out of 5 stars">★★★★★</span></div>
+          <p class="dl-rev-title">Taste amazing</p>
+          <blockquote>"Taste amazing!!"</blockquote>
+          <figcaption><span class="dl-rev-av" aria-hidden="true">GM</span><span><strong>Gracie Matley</strong><small>Verified Buyer &middot; Los Angeles, CA</small></span></figcaption>
+        </figure>
+      </div>
+      <p class="dl-rev-more"><a href="/pages/reviews">Read more reviews &rarr;</a></p>
+    </div>
+  </section>
+
+  {%- comment -%} 9. FAQ {%- endcomment -%}
+  <section class="dl-section">
+    <div class="dl-inner dl-inner-narrow">
+      <h2 class="dl-h2">Quick answers</h2>
+      <details class="dl-faq"><summary>How does Buy 2 Get 1 Half Off work?</summary><p>Add any three Fungi Fusion 6-packs to your cart and the third one is 50% off at checkout. It repeats, so six 6-packs get two half off. There is no code to enter.</p></details>
+      <details class="dl-faq"><summary>Can I mix flavors?</summary><p>{% if mango_out %}Yes. Any mix of Blue Raspberry and Watermelon 6-packs counts toward the deal. Mango Mimosa is sold out for now and will count again when it's back.{% else %}Yes. Any mix of Blue Raspberry, Mango Mimosa and Watermelon 6-packs counts toward the deal.{% endif %}</p></details>
+      <details class="dl-faq"><summary>Can I add a discount code too?</summary><p>Buy 2 Get 1 Half Off doesn't combine with other product discount codes. Shipping is free either way.</p></details>
+      <details class="dl-faq"><summary>Does it contain alcohol or caffeine?</summary><p>No. Happie Fungi Fusion is alcohol-free and caffeine-free.</p></details>
+      <details class="dl-faq"><summary>How much is shipping?</summary><p>Shipping is free on every order. Faster options are shown at checkout.</p></details>
+    </div>
+  </section>
+
+  {%- comment -%} 10. FINAL CTA {%- endcomment -%}
+  <section class="dl-final">
+    <div class="dl-lights dl-lights-final" aria-hidden="true">{% for i in (1..28) %}<span></span>{% endfor %}</div>
+    <p class="dl-final-script">Merry &amp; bright</p>
+    <h2 class="dl-h2 dl-final-h">Your third 6-pack is half off</h2>
+    <p class="dl-final-sub" data-countdown-inline hidden>{{ dl_deadline_label }} <b data-cd-text>--</b></p>
+    <a href="#dl-bundles" class="dl-btn">Shop the deals</a>
+  </section>
+</div>
+
+{%- comment -%} Toast shown after an add {%- endcomment -%}
+<div class="dl-toast" id="dl-toast" role="status" hidden></div>
+
+<style>
+  /* Strip the site chrome on this page: logo + cart only */
+  .announcement-bar, .site-footer, #email-popup-overlay, #happie-chatbot,
+  .nav-links, .nav-signin, .hamburger, .mobile-nav, .mobile-nav-overlay { display: none !important; }
+  body { background: #FFF8EE; }
+  .nav-inner { max-width: 1160px; }
+  .nav-right { margin-left: auto; }
+
+  .dl, .dl-promo { --dl-bg: #FFF8EE; --dl-ink: #14302A; --dl-green: #12452F; --dl-green-2: #1E6B45; --dl-red: #C42B2B; --dl-red-2: #9E1C1C;
+        --dl-gold: #F2B33D; --dl-line: rgba(20,48,42,0.12); font-family: Inter, system-ui, sans-serif; }
+  .dl { background: var(--dl-bg); color: var(--dl-ink); position: relative; overflow: hidden; }
+  .dl *, .dl *::before, .dl *::after, .dl-promo * { box-sizing: border-box; }
+  .dl-inner { max-width: 1120px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+  .dl-inner-narrow { max-width: 680px; }
+  .dl-section { padding: 64px 0; position: relative; }
+  .dl-section-alt { background: #F4E7D3; }
+  .dl-grid { display: grid; gap: 20px; margin-top: 30px; }
+  @media (min-width: 750px) { .dl-grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+  /* Snow */
+  .dl-snow { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
+  .dl-snow i { position: absolute; top: -12px; width: 6px; height: 6px; border-radius: 50%; background: #fff; opacity: .85;
+               box-shadow: 0 0 4px rgba(255,255,255,.8); animation: dl-fall linear infinite; }
+  {%- for i in (1..36) -%}
+    {%- assign l = i | times: 37 | modulo: 100 -%}{%- assign d = i | modulo: 7 | plus: 9 -%}{%- assign dl_ = i | modulo: 11 -%}{%- assign sz = i | modulo: 4 | plus: 3 -%}
+  .dl-snow i:nth-child({{ i }}) { left: {{ l }}%; animation-duration: {{ d }}s; animation-delay: -{{ dl_ }}s; width: {{ sz }}px; height: {{ sz }}px; }
+  {%- endfor %}
+  @keyframes dl-fall { to { transform: translate3d(30px, 105vh, 0); } }
+  @media (prefers-reduced-motion: reduce) { .dl-snow { display: none; } .dl-lights span { animation: none !important; } }
+
+  /* Promo bar + string lights */
+  .dl-promo { position: relative; z-index: 30; background: var(--dl-red); color: #fff; text-align: center; padding: 18px 12px 10px; margin-top: calc(-1 * var(--nav-h, 80px)); padding-top: calc(var(--nav-h, 80px) + 14px); }
+  @media (max-width: 749px) { .dl-promo { padding-top: calc(var(--nav-h, 72px) + 22px); } }
+  .dl-promo-text { margin: 0; font-size: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; align-items: center; }
+  .dl-promo-text strong { letter-spacing: .02em; }
+  .dl-promo-timer b { font-variant-numeric: tabular-nums; background: rgba(0,0,0,.18); padding: 2px 8px; border-radius: 6px; }
+  .dl-promo-sep { opacity: .7; }
+  .dl-lights { position: absolute; left: 0; right: 0; bottom: -9px; height: 18px; display: flex; justify-content: space-around; pointer-events: none; z-index: 2; }
+  .dl-lights::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: #2A3A2F; }
+  .dl-lights span { position: relative; width: 9px; height: 14px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; margin-top: 2px; box-shadow: 0 0 8px 1px currentColor; animation: dl-glow 1.6s ease-in-out infinite; will-change: opacity; }
+  .dl-lights span::before { content: ''; position: absolute; top: -3px; left: 2px; width: 5px; height: 4px; background: #3A4A3F; border-radius: 1px; }
+  .dl-lights span:nth-child(4n+1) { background: #FFD54A; color: #FFD54A; }
+  .dl-lights span:nth-child(4n+2) { background: #3FD07A; color: #3FD07A; animation-delay: .4s; }
+  .dl-lights span:nth-child(4n+3) { background: #4FB3FF; color: #4FB3FF; animation-delay: .8s; }
+  .dl-lights span:nth-child(4n)   { background: #FF6B6B; color: #FF6B6B; animation-delay: 1.2s; }
+  @keyframes dl-glow { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+
+  /* Type */
+  .dl-h1, .dl-h2 { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; margin: 0; color: var(--dl-green); }
+  .dl-h1 { font-size: clamp(40px, 6vw, 70px); line-height: 1.02; letter-spacing: -0.01em; }
+  .dl-h1 em { font-style: normal; color: var(--dl-red); }
+  .dl-h2 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; text-align: center; }
+  .dl-h2 span { font-family: Inter, system-ui, sans-serif; font-size: 16px; color: rgba(20,48,42,.6); }
+  .dl-eyebrow, .dl-kicker { text-transform: uppercase; letter-spacing: 0.18em; font-size: 12px; font-weight: 800; margin: 0 0 10px; color: var(--dl-red); }
+  .dl-eyebrow { text-align: center; }
+  .dl-left { text-align: left; }
+  .dl-lede { text-align: center; color: rgba(20,48,42,0.75); font-size: 16px; margin: 12px auto 0; max-width: 560px; }
+
+  /* Buttons */
+  .dl-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 14px 28px; border: 0; border-radius: 50px;
+            background: var(--dl-red); color: #fff; font: 800 16px/1.2 Inter, system-ui, sans-serif; text-decoration: none; cursor: pointer;
+            box-shadow: 0 8px 22px rgba(196,43,43,0.28); transition: transform .12s ease, background .2s ease; }
+  .dl-btn:hover { transform: translateY(-1px); background: #D63A3A; color: #fff; }
+  .dl-btn:disabled { opacity: .55; cursor: default; transform: none; box-shadow: none; }
+  .dl-btn-green { background: var(--dl-green); box-shadow: 0 8px 22px rgba(18,69,47,.25); }
+  .dl-btn-green:hover { background: var(--dl-green-2); }
+
+  /* 1. Hero */
+  .dl-hero { position: relative; display: grid; }
+  .dl-hero-media { position: relative; }
+  .dl-hero-media::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 38%; z-index: 1; pointer-events: none;
+                          background: linear-gradient(to bottom, rgba(255,248,238,0) 0%, rgba(255,248,238,0.55) 45%, #FFF8EE 100%); }
+  .dl-hero-media img { display: block; width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; }
+  .dl-seal { position: absolute; right: 14px; top: 26px; width: 112px; height: 112px; border-radius: 50%; background: var(--dl-red); color: #fff; z-index: 2;
+             display: grid; place-content: center; text-align: center; transform: rotate(-10deg); box-shadow: 0 10px 24px rgba(0,0,0,.25);
+             outline: 3px dashed rgba(255,255,255,.7); outline-offset: -9px; }
+  .dl-seal-top, .dl-seal-bot { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; line-height: 1.1; }
+  .dl-seal-big { font: 400 38px/1 'DM Serif Display', Georgia, serif; }
+  .dl-hero-copy { padding: 26px 20px 40px; position: relative; z-index: 1; }
+  .dl-holly { width: 84px; height: 42px; display: block; margin: 0 0 6px -6px; }
+  .dl-sub { font-size: 17px; line-height: 1.5; margin: 14px 0 18px; max-width: 34em; }
+  .dl-hero-ctas { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin: 18px 0 20px; }
+  .dl-hero-save { font-weight: 800; color: var(--dl-red); font-size: 15px; }
+  .dl-ticks { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 15px; font-weight: 600; }
+  .dl-ticks li { padding-left: 28px; position: relative; }
+  .dl-ticks li::before { content: ''; position: absolute; left: 0; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--dl-green); }
+  .dl-ticks li::after { content: ''; position: absolute; left: 6px; top: 6px; width: 5px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  @media (min-width: 750px) {
+    .dl-hero { min-height: 680px; }
+    .dl-hero-media { position: absolute; inset: 0; }
+    .dl-hero-media picture, .dl-hero-media img { width: 100%; height: 100%; }
+    .dl-hero-media { left: 34%; }
+    .dl-hero-media img { aspect-ratio: auto; object-position: 60% 50%; }
+    .dl-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #FFF8EE 0%, #FFF8EE 36%, rgba(255,248,238,0.85) 42%, rgba(255,248,238,0) 54%); pointer-events: none; }
+    .dl-hero-copy { max-width: 1160px; width: 100%; margin: 0 auto; padding: 64px 28px 70px; }
+    .dl-hero-copy > * { max-width: 520px; }
+    .dl-hero-media::after { height: 22%; }
+    .dl-seal { top: auto; right: 6%; bottom: 8%; width: 150px; height: 150px; z-index: 2; }
+    .dl-seal-big { font-size: 52px; }
+    .dl-seal-top, .dl-seal-bot { font-size: 13px; }
+  }
+
+  /* Countdown */
+  .dl-cd { margin: 6px 0 0; }
+  .dl-cd-label { margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--dl-green); }
+  .dl-cd-units { display: flex; gap: 8px; }
+  .dl-cd-units span { display: grid; justify-items: center; min-width: 62px; padding: 8px 6px 6px; border-radius: 12px; background: var(--dl-green); color: #fff; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+  .dl-cd-units b { font: 800 26px/1 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  .dl-cd-units small { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; opacity: .8; margin-top: 4px; }
+  .dl-cd-light span { background: #fff; color: var(--dl-red); }
+
+  .dl-band { background: var(--dl-green) radial-gradient(circle at 10% 20%, rgba(255,255,255,.06) 0 2px, transparent 3px) 0 0/38px 38px; color: #fff; padding: 36px 20px; text-align: center; }
+  .dl-band-inner { max-width: 760px; margin: 0 auto; display: grid; justify-items: center; gap: 14px; }
+  .dl-band-title { margin: 0; font: 400 clamp(26px, 4vw, 34px)/1.1 'DM Serif Display', Georgia, serif; }
+  .dl-band-note { margin: 0; opacity: .9; }
+
+  /* Product cards */
+  .dl-card { position: relative; background: #fff; border-radius: 22px; overflow: hidden; border: 1px solid var(--dl-line); display: flex; flex-direction: column;
+             box-shadow: 0 10px 30px rgba(20,48,42,.08); transition: transform .2s ease, box-shadow .2s ease; }
+  .dl-card:hover { transform: translateY(-3px); box-shadow: 0 16px 40px rgba(20,48,42,.14); }
+  .dl-card.is-picked { outline: 3px solid var(--dl-red); outline-offset: -3px; }
+  .dl-card-img { aspect-ratio: 1/1; overflow: hidden; background: #F7EFE2; }
+  .dl-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .dl-card-img-product { background: #fff; aspect-ratio: 1/1; }
+  .dl-card-img-product img { object-fit: contain; padding: 10px; }
+  .dl-card-body { padding: 18px 20px 22px; display: flex; flex-direction: column; flex: 1; }
+  .dl-card h3 { margin: 0; font: 400 26px/1.1 'DM Serif Display', Georgia, serif; color: var(--dl-green); }
+  .dl-card-sub { margin: 6px 0 12px; font-size: 14px; color: rgba(20,48,42,.65); }
+  .dl-price { margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .dl-now { font-size: 26px; font-weight: 800; color: var(--dl-red); }
+  .dl-price s { font-size: 16px; color: rgba(20,48,42,.45); }
+  .dl-percan, .dl-percan-inline { margin: 4px 0 16px; font-size: 13px; font-weight: 700; color: var(--dl-green); }
+  .dl-percan-inline { margin: 0; }
+  .dl-card .dl-btn { margin-top: auto; width: 100%; }
+  .dl-badge { position: absolute; top: 14px; left: 14px; z-index: 2; background: var(--dl-red); color: #fff; font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 30px; box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+  .dl-badge-soft { background: var(--dl-green); }
+  .dl-ribbon { position: absolute; top: 34px; right: -52px; z-index: 2; width: 200px; transform: rotate(45deg); background: var(--dl-red-2); color: #fff; text-align: center;
+               font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 5px 0; box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+  .dl-ribbon-green { background: var(--dl-green); }
+  .dl-ribbon-gold { background: var(--dl-gold); color: #3A2A00; }
+
+  /* Flavor cards */
+  .dl-card-flavor::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; z-index: 2; }
+  .dl-f-blue::before { background: #2D45C8; } .dl-f-mango::before { background: #F2B33D; } .dl-f-water::before { background: #2FA84F; }
+  .dl-stepper { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; border: 2px solid var(--dl-line); border-radius: 50px; padding: 4px; }
+  .dl-step { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--dl-green); color: #fff; font-size: 22px; font-weight: 700; cursor: pointer; }
+  .dl-step:disabled { opacity: .25; cursor: default; }
+  .dl-badge-out { background: #16181B; }
+  .dl-card-flavor.is-soldout { background: #F6F6F4; }
+  .dl-card-flavor.is-soldout .dl-card-img img { filter: grayscale(1); opacity: .55; }
+  .dl-card-flavor.is-soldout h3, .dl-card-flavor.is-soldout .dl-card-sub { color: #8A8F8C; }
+  .dl-soldnote { text-align: center; font-weight: 700; color: #9A5B00; background: #FFF1D6; border-radius: 50px; padding: 8px 16px; max-width: 560px; margin: 14px auto 22px; font-size: 14px; }
+  .dl-qty { font-size: 20px; font-weight: 800; }
+  .dl-progress { max-width: 620px; margin: 28px auto 0; text-align: center; }
+  .dl-progress-bar { position: relative; height: 14px; border-radius: 10px; background: #fff; border: 1px solid var(--dl-line); overflow: hidden; }
+  .dl-progress-bar span { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 10px;
+                          background: repeating-linear-gradient(-45deg, var(--dl-red) 0 10px, #D84444 10px 20px); transition: width .3s ease; }
+  .dl-tick { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(20,48,42,.2); }
+  #dl-progress-text { margin: 10px 0 0; font-weight: 700; color: var(--dl-green); }
+  .dl-mix-bar { margin: 24px auto 0; max-width: 620px; display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+                background: #fff; border-radius: 20px; padding: 14px 16px; border: 1px solid var(--dl-line); box-shadow: 0 8px 24px rgba(20,48,42,.08); }
+  .dl-mix-total { display: grid; font-size: 14px; }
+  .dl-mix-price strong { font-size: 22px; color: var(--dl-red); }
+  .dl-mix-price s { color: rgba(20,48,42,.45); }
+  .dl-error { text-align: center; color: var(--dl-red); font-weight: 700; }
+
+  /* Refill */
+  .dl-refill { display: grid; gap: 24px; align-items: center; background: #fff; border-radius: 26px; padding: 20px; border: 1px solid var(--dl-line); box-shadow: 0 10px 30px rgba(20,48,42,.08); }
+  .dl-refill-img { position: relative; border-radius: 18px; overflow: hidden; background: #F7EFE2; }
+  .dl-refill-img img { display: block; width: 100%; height: auto; }
+  .dl-refill-copy p { line-height: 1.55; }
+  @media (min-width: 750px) { .dl-refill { grid-template-columns: 1fr 1.3fr; padding: 28px; gap: 40px; } }
+
+  /* Facts */
+  .dl-facts { background: var(--dl-red); color: #fff; }
+  .dl-facts ul { list-style: none; margin: 0 auto; padding: 16px 20px; max-width: 1120px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 28px;
+                 font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+
+  /* Mushrooms */
+  .dl-shroom { background: #fff; border-radius: 20px; overflow: hidden; border: 1px solid var(--dl-line); }
+  .dl-shroom img { display: block; width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; }
+  .dl-shroom h3 { margin: 16px 20px 6px; font-size: 18px; color: var(--dl-green); }
+  .dl-shroom p { margin: 0 20px 20px; line-height: 1.5; font-size: 15px; }
+
+  /* Reviews: swipe row on phones, 3-column grid on desktop */
+  .dl-reviews { display: grid; grid-auto-flow: column; grid-auto-columns: 84%; gap: 14px; margin: 28px -20px 0; padding: 4px 20px 14px;
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .dl-reviews::-webkit-scrollbar { display: none; }
+  .dl-review { margin: 0; background: #fff; border-radius: 20px; padding: 22px; border: 1px solid var(--dl-line); scroll-snap-align: center;
+    display: flex; flex-direction: column; box-shadow: 0 6px 18px rgba(20,48,42,0.06); }
+  .dl-rev-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .dl-stars { color: var(--dl-gold); letter-spacing: 2px; }
+  .dl-rev-flavor { font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; padding: 3px 10px; border-radius: 50px; }
+  .dl-rev-mango { background: #FFF1D6; color: #9A5B00; }
+  .dl-rev-blue { background: #E3EAFF; color: #2347B8; }
+  .dl-rev-title { margin: 12px 0 0; font-weight: 800; font-size: 15px; color: var(--dl-green); }
+  .dl-review blockquote { margin: 8px 0 16px; font-size: 15px; line-height: 1.55; flex: 1; }
+  .dl-review figcaption { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .dl-review figcaption > span:last-child { display: grid; }
+  .dl-review figcaption small { color: rgba(20,48,42,0.6); font-size: 12px; }
+  .dl-rev-av { width: 36px; height: 36px; border-radius: 50%; background: var(--dl-green); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px; flex: none; }
+  .dl-rev-more { text-align: center; margin: 18px 0 0; font-weight: 700; }
+  .dl-rev-more a { color: var(--dl-red); }
+  @media (min-width: 750px) {
+    .dl-reviews { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(3, 1fr); overflow: visible; margin: 30px 0 0; padding: 0; }
+  }
+
+  /* FAQ */
+  .dl-faq { background: #fff; border-radius: 14px; margin-top: 12px; padding: 0 18px; border: 1px solid var(--dl-line); }
+  .dl-faq summary { cursor: pointer; padding: 18px 0; font-weight: 700; list-style: none; }
+  .dl-faq summary::-webkit-details-marker { display: none; }
+  .dl-faq summary::after { content: '+'; float: right; font-weight: 800; color: var(--dl-red); }
+  .dl-faq[open] summary::after { content: '\2212'; }
+  .dl-faq p { margin: 0 0 18px; line-height: 1.55; }
+
+  /* Final */
+  .dl-final { position: relative; background: var(--dl-green); color: #fff; text-align: center; padding: 64px 20px 80px; }
+  .dl-lights-final { top: -2px; bottom: auto; }
+  .dl-final-script { margin: 0; font: 700 clamp(34px, 6vw, 52px)/1 'Mountains of Christmas', 'DM Serif Display', cursive; color: var(--dl-gold); }
+  .dl-final-h { color: #fff; margin: 10px 0 8px; }
+  .dl-final-sub { margin: 0 0 24px; opacity: .9; }
+  .dl-final-sub b { font-variant-numeric: tabular-nums; }
+
+  /* Toast */
+  .dl-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 60; background: var(--dl-green, #12452F); color: #fff; padding: 12px 20px;
+              border-radius: 40px; font: 700 15px Inter, system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+</style>
+
+<script>
+(function () {
+  var SIX = {{ six }}, HALF = {{ half_off }};
+  var errEl = document.getElementById('dl-error');
+  var toast = document.getElementById('dl-toast');
+  function money(c) { return '$' + (c / 100).toFixed(2); }
+
+  /* Carry the ad and utm_ parameters onto the cart so they reach the order. */
+  try {
+    var attrs = { deals_ad: window.dlAd || 'b2g1' };
+    new URLSearchParams(window.location.search).forEach(function (v, k) { if (k.indexOf('utm_') === 0 && v) attrs[k] = v.slice(0, 120); });
+    fetch('/cart/update.js', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ attributes: attrs }) }).catch(function () {});
+  } catch (e) {}
+
+  /* Highlight the card that matches the ad. */
+  var picked = document.querySelector('[data-card="' + (window.dlPick || '18') + '"]');
+  if (picked) picked.classList.add('is-picked');
+
+  function showToast(msg) {
+    toast.textContent = msg; toast.hidden = false;
+    clearTimeout(showToast.t); showToast.t = setTimeout(function () { toast.hidden = true; }, 2600);
+  }
+
+  function add(items, valueCents, cans, btn, label) {
+    if (btn) { btn.disabled = true; btn.textContent = 'Adding…'; }
+    errEl.hidden = true;
+    return fetch('/cart/add.js', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ items: items }) })
+    .then(function (r) { if (!r.ok) throw new Error('add failed'); return r.json(); })
+    .then(function () {
+      if (btn) btn.textContent = '✓ Added';
+      showToast('✓ Added ' + cans + ' cans to your cart');
+      try { if (window.fbq) fbq('track', 'AddToCart', { content_ids: items.map(function (i) { return String(i.id); }), content_type: 'product', value: valueCents / 100, currency: 'USD', num_items: cans }); } catch (e) {}
+      var trigger = document.getElementById('cart-trigger');
+      if (trigger) trigger.click(); else window.location.href = '/cart';
+      setTimeout(function () { if (btn) { btn.disabled = false; btn.textContent = label; } }, 1800);
+    }).catch(function () {
+      if (btn) { btn.disabled = false; btn.textContent = label; }
+      errEl.textContent = 'That did not go through. Please try again.';
+      errEl.hidden = false;
+      showToast('That did not go through. Please try again.');
+    });
+  }
+
+  /* Bundle cards */
+  Array.prototype.forEach.call(document.querySelectorAll('.dl-add'), function (b) {
+    b.addEventListener('click', function () {
+      add(JSON.parse(b.dataset.items), Number(b.dataset.value), Number(b.dataset.cans), b, 'Add to cart');
+    });
+  });
+
+  /* Flavor cards + Buy 2 Get 1 progress */
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.dl-card-flavor'));
+  var counts = cards.map(function () { return 0; });
+  var sold = cards.map(function (c) { return c.dataset.soldout === '1'; });
+  var MAX = 12;
+  var fill = document.getElementById('dl-progress-fill');
+  var ptext = document.getElementById('dl-progress-text');
+  var mixCount = document.getElementById('dl-mix-count');
+  var mixNow = document.getElementById('dl-mix-now');
+  var mixWas = document.getElementById('dl-mix-was');
+  var mixAdd = document.getElementById('dl-mix-add');
+
+  function renderMix() {
+    var n = counts.reduce(function (a, b) { return a + b; }, 0);
+    var free = Math.floor(n / 3);
+    var was = n * SIX, now = was - free * HALF;
+    cards.forEach(function (c, i) {
+      c.querySelector('[data-count]').textContent = counts[i];
+      c.querySelector('.dl-minus').disabled = counts[i] === 0;
+      c.querySelector('.dl-plus').disabled = sold[i] || n >= MAX;
+    });
+    var inSet = n % 3;
+    fill.style.width = (n === 0 ? 0 : (inSet === 0 ? 100 : inSet / 3 * 100)) + '%';
+    if (n === 0) ptext.textContent = 'Add 3 six-packs to unlock 50% off the third.';
+    else if (inSet === 0) ptext.textContent = '🎉 Unlocked! You save ' + money(free * HALF) + '. Add 3 more to save again.';
+    else ptext.textContent = 'Add ' + (3 - inSet) + ' more six-pack' + (3 - inSet === 1 ? '' : 's') + ' to get ' + (free > 0 ? 'another' : 'one') + ' half off' + (free > 0 ? ' (saving ' + money(free * HALF) + ' so far)' : '') + '.';
+    mixCount.textContent = n + ' six-pack' + (n === 1 ? '' : 's') + ' · ' + (n * 6) + ' cans';
+    mixNow.textContent = money(now);
+    mixWas.hidden = free === 0; mixWas.textContent = money(was);
+    mixAdd.disabled = n === 0;
+    mixAdd.textContent = n === 0 ? 'Add your mix to cart' : 'Add ' + (n * 6) + ' cans · ' + money(now);
+  }
+  cards.forEach(function (c, i) {
+    c.querySelector('.dl-plus').addEventListener('click', function () { if (sold[i]) return; counts[i]++; renderMix(); });
+    c.querySelector('.dl-minus').addEventListener('click', function () { if (counts[i] > 0) { counts[i]--; renderMix(); } });
+  });
+  mixAdd.addEventListener('click', function () {
+    var items = [], n = 0;
+    cards.forEach(function (c, i) { if (counts[i] > 0) { items.push({ id: Number(c.dataset.variant), quantity: counts[i] }); n += counts[i]; } });
+    if (!items.length) return;
+    var free = Math.floor(n / 3);
+    add(items, n * SIX - free * HALF, n * 6, mixAdd, mixAdd.textContent).then(function () {
+      counts = counts.map(function () { return 0; }); setTimeout(renderMix, 1900);
+    });
+  });
+  renderMix();
+
+  /* Countdown */
+  var end = new Date('{{ dl_deadline }}').getTime();
+  var blocks = document.querySelectorAll('[data-countdown], [data-countdown-inline]');
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function tick() {
+    var ms = end - Date.now();
+    if (!(ms > 0)) { Array.prototype.forEach.call(blocks, function (b) { b.hidden = true; }); return false; }
+    var s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+    Array.prototype.forEach.call(blocks, function (b) {
+      b.hidden = false;
+      var map = { d: pad(d), h: pad(h), m: pad(m), s: pad(sec) };
+      Array.prototype.forEach.call(b.querySelectorAll('[data-cd]'), function (el) { el.textContent = map[el.dataset.cd]; });
+      var t = b.querySelector('[data-cd-text]');
+      if (t) t.textContent = d + 'd ' + pad(h) + 'h ' + pad(m) + 'm ' + pad(sec) + 's';
+    });
+    return true;
+  }
+  if (tick()) setInterval(tick, 1000);
+})();
+</script>

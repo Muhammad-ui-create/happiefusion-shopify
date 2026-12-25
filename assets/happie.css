@@ -1173,6 +1173,11 @@ input, select { font-family: var(--font); }
   box-shadow: 0 8px 20px rgba(0,0,0,0.10);
 }
 @media (prefers-reduced-motion: reduce) { .pdp-flavor-chip:hover { transform: none; } }
+.pdp-flavor-chip--out { cursor: default; background: #F6F6F4; }
+.pdp-flavor-chip--out img { filter: grayscale(1); opacity: .55; }
+.pdp-flavor-chip--out .pdp-flavor-chip-name { color: #8A8F8C; }
+.pdp-flavor-chip--out .pdp-flavor-chip-price { color: #16181B; font-weight: 800; }
+.pdp-flavor-chip--out:hover { transform: none; box-shadow: none; }
 
 /* Qty + ATC */
 /* ── Quantity stepper: premium pill with green hover ── */
@@ -2204,6 +2209,13 @@ input, select { font-family: var(--font); }
     flex: 0 0 78%;
     scroll-snap-align: center;
   }
+}
+
+/* ── Judge.me review widget on product pages ── */
+.pdp-jdgm { max-width: 1100px; margin: 56px auto 0; padding: 0 20px; }
+.pdp-jdgm-note { text-align: center; margin-top: 16px; }
+@media (max-width: 640px) {
+  .pdp-jdgm { margin-top: 40px; }
 }
 
 /* ── Subscription consent disclosure (#shopify-buyer-consent) ──
