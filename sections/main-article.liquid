@@ -128,63 +128,6 @@
 {%- comment -%} Per-post FAQPage schema (name parity with visible Q&A). Guarded so a post that already embeds FAQPage inline never doubles up. {%- endcomment -%}
 {%- unless article.content contains 'FAQPage' -%}
 {%- case art_handle -%}
-{%- when 'what-is-ergothioneine' -%}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "What is ergothioneine?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Ergothioneine is a naturally occurring amino acid derivative (2-mercaptohistidine trimethylbetaine) that functions as a stable antioxidant. It is made only by fungi and certain bacteria, so humans obtain it entirely through diet — most abundantly from mushrooms."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What foods contain the most ergothioneine?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Mushrooms are by far the richest dietary source of ergothioneine, with amounts varying widely by species and concentrated in the fruiting body. Smaller amounts are found in foods such as kidney beans, oat bran, and some other legumes and grains."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Why is ergothioneine called a \"longevity vitamin\"?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "The term comes from biochemist Bruce Ames, who in 2018 proposed ergothioneine as a candidate \"longevity vitamin\" — a nutrient that may not be essential for short-term survival but could help protect against age-related disease over the long term. It's a research hypothesis, not a proven outcome; no human trial has shown ergothioneine extends lifespan."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does the human body produce ergothioneine?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. Humans cannot synthesize ergothioneine and must get it from food. Notably, the body has a dedicated transporter protein (OCTN1, encoded by the SLC22A4 gene) that selectively absorbs ergothioneine and concentrates it in tissues under high oxidative stress, such as the liver, kidneys, and red blood cells."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Is ergothioneine proven to improve health?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Not conclusively. Observational studies consistently link lower blood ergothioneine to higher risks of cognitive decline, frailty, and cardiovascular mortality, and one 16-week randomized trial in older adults reported memory improvements. But these are early findings — the associations are correlational, the interventional evidence is limited, and no long-term human outcome trial exists."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Is ergothioneine safe and legal to add to drinks?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "In the United States, fermentation-derived ergothioneine has GRAS status (e.g., FDA Notice GRN 734) and is permitted in certain beverages at a modest per-serving limit. In the European Union it is regulated as a Novel Food requiring prior authorization. Regulatory status varies by region."
-      }
-    }
-  ]
-}
-</script>
 {%- when 'functional-mushroom-drinks' -%}
 <script type="application/ld+json">
 {
