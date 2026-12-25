@@ -257,14 +257,6 @@
           "https://www.wikidata.org/wiki/Q138719188",
           "https://www.linkedin.com/company/happie"
         ],
-        "award": "Editor's Top Pick, Food & Beverage Magazine, December 2026",
-        "subjectOf": {
-          "@type": "NewsArticle",
-          "headline": "Fruit Seltzer, Made With Mushrooms: The Happie Approach to Drinking Differently",
-          "url": "https://www.fb101.com/fruit-seltzer-made-with-mushrooms-the-happie-approach-to-drinking-differently",
-          "datePublished": "2026-12-05",
-          "publisher": { "@type": "Organization", "name": "Food & Beverage Magazine", "url": "https://www.fb101.com" }
-        },
         "contactPoint": {
           "@type": "ContactPoint",
           "email": "orders@livehappie.com",
@@ -294,8 +286,7 @@
         "sameAs": [
           "https://www.linkedin.com/in/pete-olander-580a657/",
           "https://www.wikidata.org/wiki/Q138719152"
-        ],
-        "subjectOf": { "@type": "NewsArticle", "url": "https://www.fb101.com/fruit-seltzer-made-with-mushrooms-the-happie-approach-to-drinking-differently" }
+        ]
       },
       {
         "@type": "Brand",
@@ -412,9 +403,6 @@
       { "@type": "PropertyValue", "name": "Vegan", "value": "Yes" },
       { "@type": "PropertyValue", "name": "Non-GMO", "value": "Yes" }
     ],
-    {%- endif %}
-    {%- if product.handle == 'mango-mimosa-fungi-powered-seltzer' or product.handle == 'watermelon-fungi-powered-seltzer' %}
-    "award": "Editor's Top Pick, Food & Beverage Magazine, December 2026",
     {%- endif %}
     "category": {% if product.title contains 'Fungi' or product.title contains 'Mushroom' %}"Functional Beverages"{% else %}"Apparel & Accessories"{% endif %}
   }
